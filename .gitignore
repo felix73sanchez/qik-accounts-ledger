@@ -1,12 +1,14 @@
 # Dependencies
 node_modules/
 
-# Build
+# Build outputs
 dist/
 build/
+*.tsbuildinfo
 
 # Testing
 coverage/
+.nyc_output/
 
 # Environment variables
 .env
@@ -14,12 +16,17 @@ coverage/
 !.env.example
 
 # Logs
+logs/
 *.log
 
 # IDE
 .idea/
 .vscode/
 
-# OS
+# Operating systems
 .DS_Store
 Thumbs.db
+
+# Expo
+.expo/
+.expo-shared/

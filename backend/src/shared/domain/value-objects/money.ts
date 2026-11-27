@@ -7,20 +7,20 @@ export class Money {
     public readonly currency: Currency,
   ) {}
 
-  static fromMinorUnits(
-    amount: bigint,
-    currency: Currency,
-  ): Money {
-    if (typeof amount !== 'bigint') {
-      throw new Error('Monto inválido: debe ser un bigint');
-    }
-
-    if (!Object.values(Currency).includes(currency)) {
-      throw new Error('Moneda inválida');
-    }
-
-    return new Money(amount, currency);
+static fromMinorUnits(
+  amount: bigint,
+  currency: Currency,
+): Money {
+  if (typeof amount !== 'bigint') {
+    throw new Error('Amount must be a bigint');
   }
+
+  if (!Object.values(Currency).includes(currency)) {
+    throw new Error('Unsupported currency');
+  }
+
+  return new Money(amount, currency);
+}
 
   static zero(currency: Currency): Money {
     return Money.fromMinorUnits(0n, currency);

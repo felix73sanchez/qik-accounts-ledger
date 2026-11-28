@@ -7,12 +7,24 @@ import { InsufficientFundsError } from '../errors/insufficient-funds.error.js';
 import { InvalidTransactionAmountError } from '../errors/invalid-transaction-amount.error.js';
 import { InvalidAccountStatusError } from '../errors/invalid-account-status.error.js';
 import { AccountNotEmptyError } from '../errors/account-not-empty.error.js';
+import { InvalidAccountError } from '../errors/invalid-account.error.js';
 
 interface CreateAccountProps {
   userId: string;
   accountNumber: string;
   type: AccountType;
   currency: Currency;
+}
+
+interface RehydrateAccountProps {
+  id: string;
+  userId: string;
+  accountNumber: string;
+  type: AccountType;
+  balance: Money;
+  status: AccountStatus;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export class Account {
@@ -42,6 +54,47 @@ export class Account {
       now,
     );
   }
+
+  // Reconstruye una cuenta conservando su identidad y estado original.
+static rehydrate(props: RehydrateAccountProps): Account {
+  if (props.balance.isNegative()) {
+    throw new InvalidAccountError(
+      'El saldo de la cuenta no puede ser negativo',
+    );
+  }
+
+  if (!Object.values(AccountStatus).includes(props.status)) {
+    throw new InvalidAccountError(
+      'El estado de la cuenta no es válido',
+    );
+  }
+
+  if (!Object.values(AccountType).includes(props.type)) {
+    throw new InvalidAccountError(
+      'El tipo de cuenta no es válido',
+    );
+  }
+
+  if (
+    props.status === AccountStatus.CLOSED &&
+    !props.balance.isZero()
+  ) {
+    throw new InvalidAccountError(
+      'Una cuenta cerrada no puede tener saldo disponible',
+    );
+  }
+
+  return new Account(
+    props.id,
+    props.userId,
+    props.accountNumber,
+    props.type,
+    props.balance,
+    props.status,
+    new Date(props.createdAt),
+    new Date(props.updatedAt),
+  );
+}
 
   get balance(): Money {
     return this._balance;

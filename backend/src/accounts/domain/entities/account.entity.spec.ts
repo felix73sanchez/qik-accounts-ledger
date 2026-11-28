@@ -9,6 +9,7 @@ import { InsufficientFundsError } from '../errors/insufficient-funds.error.js';
 import { InvalidTransactionAmountError } from '../errors/invalid-transaction-amount.error.js';
 import { InvalidAccountStatusError } from '../errors/invalid-account-status.error.js';
 import { AccountNotEmptyError } from '../errors/account-not-empty.error.js';
+import { InvalidAccountError } from '../errors/invalid-account.error.js';
 
 describe('Account', () => {
   let account: Account;
@@ -43,6 +44,112 @@ describe('Account', () => {
       expect(account.isActive()).toBe(true);
     });
   });
+
+  describe('Reconstrucción de cuenta', () => {
+  const createRehydrateProps = () => ({
+    id: randomUUID(),
+    userId: randomUUID(),
+    accountNumber: '1000000001',
+    type: AccountType.SAVINGS,
+    balance: Money.fromMinorUnits(150075n, Currency.DOP),
+    status: AccountStatus.BLOCKED,
+    createdAt: new Date('2026-01-01T10:00:00Z'),
+    updatedAt: new Date('2026-02-01T12:00:00Z'),
+  });
+
+  it('debe conservar la identidad original de la cuenta', () => {
+    const props = createRehydrateProps();
+
+    const account = Account.rehydrate(props);
+
+    expect(account.id).toBe(props.id);
+    expect(account.userId).toBe(props.userId);
+    expect(account.accountNumber).toBe(props.accountNumber);
+  });
+
+  it('debe conservar el saldo y la moneda originales', () => {
+    const props = createRehydrateProps();
+
+    const account = Account.rehydrate(props);
+
+    expect(account.balance.equals(props.balance)).toBe(true);
+    expect(account.currency).toBe(Currency.DOP);
+  });
+
+  it('debe conservar el estado original de la cuenta', () => {
+    const account = Account.rehydrate(createRehydrateProps());
+
+    expect(account.status).toBe(AccountStatus.BLOCKED);
+    expect(account.isActive()).toBe(false);
+  });
+
+  it('debe conservar las fechas originales', () => {
+    const props = createRehydrateProps();
+
+    const account = Account.rehydrate(props);
+
+    expect(account.createdAt).toEqual(props.createdAt);
+    expect(account.updatedAt).toEqual(props.updatedAt);
+  });
+
+  it('debe rechazar cuentas con saldo negativo', () => {
+    expect(() =>
+      Account.rehydrate({
+        ...createRehydrateProps(),
+        balance: Money.fromMinorUnits(-1000n, Currency.DOP),
+      }),
+    ).toThrow(InvalidAccountError);
+  });
+
+  it('debe rechazar estados de cuenta inválidos', () => {
+    expect(() =>
+      Account.rehydrate({
+        ...createRehydrateProps(),
+        status: 'UNKNOWN' as AccountStatus,
+      }),
+    ).toThrow(InvalidAccountError);
+  });
+
+  it('debe rechazar tipos de cuenta inválidos', () => {
+    expect(() =>
+      Account.rehydrate({
+        ...createRehydrateProps(),
+        type: 'UNKNOWN' as AccountType,
+      }),
+    ).toThrow(InvalidAccountError);
+  });
+
+  it('debe rechazar cuentas cerradas con saldo disponible', () => {
+    expect(() =>
+      Account.rehydrate({
+        ...createRehydrateProps(),
+        status: AccountStatus.CLOSED,
+      }),
+    ).toThrow(InvalidAccountError);
+  });
+
+  it('debe permitir reconstruir cuentas cerradas sin saldo', () => {
+    const account = Account.rehydrate({
+      ...createRehydrateProps(),
+      status: AccountStatus.CLOSED,
+      balance: Money.zero(Currency.DOP),
+    });
+
+    expect(account.status).toBe(AccountStatus.CLOSED);
+    expect(account.balance.isZero()).toBe(true);
+  });
+
+  it('debe proteger las fechas recibidas durante la reconstrucción', () => {
+    const props = createRehydrateProps();
+    const originalDate = props.createdAt.getTime();
+
+    const account = Account.rehydrate(props);
+
+    props.createdAt.setFullYear(2000);
+
+    expect(account.createdAt.getTime()).toBe(originalDate);
+  });
+});
 
   describe('Créditos', () => {
     it('debe incrementar el saldo de la cuenta', () => {

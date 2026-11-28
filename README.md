@@ -23,8 +23,34 @@ and automated testing.
 ## Project Structure
 
 - backend: NestJS API
-- frontend: React Native application (planned)
+- frontend: React Native application 
 
-## Development Status
+## Local Development
 
-Work in progress.
+### Prerequisites
+
+- Node.js
+- npm
+- Docker
+- Docker Compose
+
+### Start infrastructure
+
+```bash
+cp .env.example .env
+docker compose up -d --wait
+```
+
+### Start backend
+
+```bash
+cd backend
+npm ci
+npm run start:dev
+```
+
+### Stop infrastructure
+
+```bash
+docker compose down
+```

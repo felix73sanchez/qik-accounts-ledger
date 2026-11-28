@@ -5,6 +5,7 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AccountsModule } from './accounts/accounts.module.js';
 import { LedgerModule } from './ledger/ledger.module.js';
+import { DatabaseModule } from './shared/infrastructure/database/database.module.js';
 
 @Module({
   imports: [
@@ -12,8 +13,10 @@ import { LedgerModule } from './ledger/ledger.module.js';
       isGlobal: true,
       envFilePath: '../.env',
     }),
+    
     AccountsModule,
     LedgerModule,
+    DatabaseModule,
   ],
   controllers: [AppController],
   providers: [AppService],

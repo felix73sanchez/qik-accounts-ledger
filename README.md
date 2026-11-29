@@ -290,3 +290,11 @@ Set `REDIS_CACHE_TTL_SECONDS=0` to disable caching (also disabled by default
 in tests). Keep the Redis service on a private trusted network. This optimization
 adds one indexed PostgreSQL count on a cache hit; it is not intended to
 replace PostgreSQL or accelerate arbitrary filters.
+
+### REST and Swagger
+
+`GET /health` returns `{"status":"ok"}` for HTTP liveness. It does not assert
+database or Redis readiness. In development, Swagger UI is available at
+`/docs`, with OpenAPI JSON at `/docs-json`. Swagger documents the REST routes
+only; use the generated SDL and GraphiQL for GraphQL. Neither interactive
+interface is enabled in production.

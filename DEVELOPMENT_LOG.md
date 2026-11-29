@@ -75,3 +75,10 @@ Target: finish and verify Lessons 29–40, preserving existing financial guarant
 - Independent checks found an idle-socket timeout mistaken for a command deadline. Replaced it with a bounded command deadline; real Redis read after idle, PONG and TTL passed.
 - Verified: 290 unit, 32 integration, 27 E2E, lint/build/typecheck, and independent owner/version/fallback probes.
 - Commit: `feat(cache): implement Redis caching with safe invalidation`.
+
+## Lesson 38 — REST documentation
+
+- Added development-only Swagger for existing REST greeting and a liveness endpoint; GraphQL stays documented through SDL and README examples.
+- Extracted shared app configuration so validation and HTTP setup can be reused in E2E.
+- Verified: 290 unit, 32 integration, 29 E2E, lint, build and typecheck. The production HTTP E2E verifies Swagger UI and raw documents are unavailable.
+- Commit: `docs(api): configure Swagger and document GraphQL operations`.

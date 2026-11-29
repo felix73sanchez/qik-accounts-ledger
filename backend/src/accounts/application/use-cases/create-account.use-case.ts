@@ -6,13 +6,9 @@ import {
   ACCOUNT_REPOSITORY,
   type AccountRepository,
 } from '../../domain/repositories/account.repository.js';
-
 import { Account } from '../../domain/entities/account.entity.js';
-
 import type { AccountType } from '../../domain/enums/account-type.enum.js';
-
 import type { Currency } from '../../../shared/domain/enums/currency.enum.js';
-
 import { AccountNumberGenerationError } from '../errors/account-number-generation.error.js';
 
 export interface CreateAccountInput {

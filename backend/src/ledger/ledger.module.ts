@@ -12,9 +12,13 @@ import {
   type TransactionRepository,
 } from './application/repositories/transaction.repository.js';
 
+import { UNIT_OF_WORK } from './application/ports/unit-of-work.port.js';
+
 import { TransactionOrmEntity } from './infrastructure/persistence/entities/transaction.orm-entity.js';
 
 import { TypeOrmTransactionRepository } from './infrastructure/persistence/repositories/typeorm-transaction.repository.js';
+
+import { TypeOrmUnitOfWork } from './infrastructure/persistence/unit-of-work/typeorm-unit-of-work.js';
 
 @Module({
   imports: [
@@ -35,10 +39,15 @@ import { TypeOrmTransactionRepository } from './infrastructure/persistence/repos
         return new TypeOrmTransactionRepository(repository);
       },
     },
+    {
+      provide: UNIT_OF_WORK,
+      useClass: TypeOrmUnitOfWork,
+    },
   ],
 
   exports: [
     TRANSACTION_REPOSITORY,
+    UNIT_OF_WORK,
   ],
 })
 export class LedgerModule {}

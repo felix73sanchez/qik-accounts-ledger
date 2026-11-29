@@ -195,3 +195,21 @@ Import `AuthModule` into the module that declares the resolver. Apply
 `@UseGuards(GraphqlAuthGuard)` to require an `Authorization: Bearer <token>` header,
 then use `@CurrentUser()` to read the verified user identity. The existing
 `health` query remains public.
+
+### Login
+
+Send this mutation to `POST /graphql` with an email and password belonging to a
+seeded user:
+
+```graphql
+mutation Login($input: LoginInput!) {
+  login(input: $input) {
+    accessToken
+    tokenType
+  }
+}
+```
+
+Variables: `{"input":{"email":"demo@example.com","password":"<demo password>"}}`.
+Send the returned token as `Authorization: Bearer <accessToken>` on protected
+operations. Do not store credentials or tokens in committed examples.

@@ -13,6 +13,7 @@ import { LoginUseCase } from './application/use-cases/login.use-case.js';
 import { Argon2PasswordHasher } from './infrastructure/security/argon2-password-hasher.js';
 import { JwtTokenService } from './infrastructure/security/jwt-token.service.js';
 import { GraphqlAuthGuard } from './presentation/graphql/graphql-auth.guard.js';
+import { AuthResolver } from './presentation/graphql/auth.resolver.js';
 
 @Module({
   imports: [
@@ -82,6 +83,7 @@ import { GraphqlAuthGuard } from './presentation/graphql/graphql-auth.guard.js';
 
     LoginUseCase,
     GraphqlAuthGuard,
+    AuthResolver,
   ],
 
   exports: [

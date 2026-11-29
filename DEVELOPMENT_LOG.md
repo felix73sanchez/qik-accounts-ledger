@@ -22,3 +22,11 @@ Target: finish and verify Lessons 29–40, preserving existing financial guarant
 - Main files: `auth.module.ts`, `auth/presentation/graphql/`, `graphql-context.type.ts`, `graphql-auth.e2e-spec.ts`.
 - Verified: 259 unit tests, 32 integration tests, 15 E2E tests, lint and build. Independent checks previously exercised the actual module, including JWT issuer/audience and missing identity.
 - Commit: `feat(auth): implement GraphQL JWT guard and current user decorator`.
+
+## Lesson 31 — Authentication resolver
+
+- Added validated login input and a public payload containing only the token and its type.
+- Reused `LoginUseCase`; invalid credentials return a generic unauthorized response. Full Nest initialization generated the SDL.
+- Main files: `auth/presentation/graphql/`, `auth.module.ts`, `login.e2e-spec.ts`, `schema.gql`.
+- Verified: 261 unit tests on the initial slice; the expanded working tree passed 263 unit, 32 integration, 19 E2E, lint and build. Independent Apollo probes found no blockers. All three migrations are applied in the test database.
+- Commit: `feat(auth): expose authentication through GraphQL`.

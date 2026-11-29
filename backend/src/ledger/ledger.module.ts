@@ -2,8 +2,11 @@ import { Module } from '@nestjs/common';
 import {
   TypeOrmModule,
   getRepositoryToken,
+  getDataSourceToken,
 } from '@nestjs/typeorm';
-import type { Repository } from 'typeorm';
+import type { DataSource, Repository } from 'typeorm';
+import { RedisStringCache } from '../shared/infrastructure/cache/redis-string-cache.js';
+import { CachedTransactionRepository } from './infrastructure/persistence/repositories/cached-transaction.repository.js';
 import { AccountsModule } from '../accounts/accounts.module.js';
 import {
   TRANSACTION_REPOSITORY,
@@ -33,18 +36,33 @@ import { LedgerResolver } from './presentation/graphql/ledger.resolver.js';
   ],
 
   providers: [
+    RedisStringCache,
     {
       provide: TRANSACTION_REPOSITORY,
 
       inject: [
         getRepositoryToken(TransactionOrmEntity),
+        getDataSourceToken(),
+        RedisStringCache,
       ],
 
       useFactory: (
         repository: Repository<TransactionOrmEntity>,
+        dataSource: DataSource,
+        cache: RedisStringCache,
       ): TransactionRepository => {
-        return new TypeOrmTransactionRepository(
-          repository,
+        return new CachedTransactionRepository(
+          new TypeOrmTransactionRepository(repository),
+          cache,
+          async (id) => {
+            const rows = await dataSource.query<{ userId: string; total: string }[]>(
+              `SELECT a.user_id AS "userId", COUNT(t.id)::text AS total
+                FROM accounts a LEFT JOIN transactions t ON t.account_id = a.id
+                WHERE a.id = $1 GROUP BY a.user_id`,
+              [id],
+            );
+            return rows[0];
+          },
         );
       },
     },

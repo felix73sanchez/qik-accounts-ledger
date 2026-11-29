@@ -25,7 +25,8 @@ Runner: Jest, Supertest, PostgreSQL test database, Oxlint and Nest build.
 - T34 — S34 — inline with independent verifier — verified; feat(ledger): implement GraphQL transaction models and inputs
 - T35 — S35 — inline with independent verifier — verified; feat(ledger): expose financial operations through GraphQL
 - T36 — S36 — inline with independent verifier — verified; feat(graphql): implement centralized domain exception handling
-- T37–T40 — S37–S40 — pending
+- T37 — S37 — inline with independent concurrency verifier — verified; feat(cache): implement Redis caching with safe invalidation
+- T38–T40 — S38–S40 — pending
 
 ## Log
 - L1 — User request: “Comienza ahora con la inspección del repositorio y continúa hasta completar la Lección 40.”

@@ -67,3 +67,11 @@ Target: finish and verify Lessons 29–40, preserving existing financial guarant
 - Main files: `graphql-error-format.ts`, `graphql.module.ts`, account/ledger and login E2E.
 - Verified: 286 unit, 32 integration, 27 E2E, independent Apollo verification, lint/build/typecheck. Production Nest logging is a separate Lesson 40 review item.
 - Commit: `feat(graphql): implement centralized domain exception handling`.
+
+## Lesson 37 — Redis caching
+
+- Cached only the default first history page. PostgreSQL owns authorization and a confirmed append-count version; version changes invalidate old cache keys without races or scans.
+- Main files: `RedisStringCache`, `CachedTransactionRepository`, `ledger.module.ts`, `.env.example`.
+- Independent checks found an idle-socket timeout mistaken for a command deadline. Replaced it with a bounded command deadline; real Redis read after idle, PONG and TTL passed.
+- Verified: 290 unit, 32 integration, 27 E2E, lint/build/typecheck, and independent owner/version/fallback probes.
+- Commit: `feat(cache): implement Redis caching with safe invalidation`.

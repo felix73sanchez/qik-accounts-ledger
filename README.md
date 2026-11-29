@@ -274,3 +274,19 @@ absent or foreign account is `ACCOUNT_NOT_FOUND`. Ledger errors include
 `INVALID_TRANSACTION_FILTER`. `FORBIDDEN` indicates explicit policy denial.
 Unexpected errors return a generic `INTERNAL_SERVER_ERROR`, without stack
 traces, database errors or internal exception metadata.
+
+### Redis Cache
+
+Redis caches only the first unfiltered transaction page at the default page
+size. It never caches authorization, current balances, summaries or write
+decisions. PostgreSQL checks ownership first and provides the confirmed
+append count. The Redis key includes the database namespace, owner, account
+and count; a committed append makes older keys unreachable, and a concurrent
+append during a fill prevents a write under the older version. Keys expire
+automatically. Redis errors, malformed cache data and command deadlines fall
+back to PostgreSQL.
+
+Set `REDIS_CACHE_TTL_SECONDS=0` to disable caching (also disabled by default
+in tests). Keep the Redis service on a private trusted network. This optimization
+adds one indexed PostgreSQL count on a cache hit; it is not intended to
+replace PostgreSQL or accelerate arbitrary filters.

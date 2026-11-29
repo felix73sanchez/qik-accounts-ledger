@@ -83,3 +83,32 @@ npm run migration:revert
 
 Automatic schema synchronization is disabled.
 All database schema changes must be managed through migrations.
+
+### Integration tests
+
+Integration tests require a dedicated PostgreSQL database.
+
+Create the test database:
+
+```bash
+docker compose exec postgres createdb -U qik qik_ledger_test
+```
+
+Run integration tests:
+
+```bash
+cd backend
+npm run test:integration
+```
+
+Integration tests verify:
+
+- Transaction atomicity.
+- Successful commits.
+- Application-level rollback.
+- Database-level rollback.
+- Concurrent debit operations.
+- Financial consistency.
+
+The test suite uses a dedicated database and applies
+the application's database migrations before execution.

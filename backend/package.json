@@ -20,6 +20,7 @@
     "test:cov": "npm run test -- --coverage",
     "test:debug": "node --inspect-brk --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand",
     "test:e2e": "npm run test -- --config ./test/jest-e2e.json",
+    "test:integration": "npm run test -- --config jest.integration.config.js",
     "migration:generate": "typeorm-ts-node-esm migration:generate -d src/shared/infrastructure/database/data-source.ts",
     "migration:run": "typeorm-ts-node-esm migration:run -d src/shared/infrastructure/database/data-source.ts",
     "migration:revert": "typeorm-ts-node-esm migration:revert -d src/shared/infrastructure/database/data-source.ts",

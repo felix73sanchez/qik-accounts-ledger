@@ -37,3 +37,10 @@ Target: finish and verify Lessons 29–40, preserving existing financial guarant
 - Main files: `accounts/presentation/graphql/` and `shared/presentation/graphql/currency.enum.ts`. Resolver wiring belongs to Lesson 33.
 - Verified: 263 unit tests (including precision above Number.MAX_SAFE_INTEGER and strict input validation), 32 integration, 19 E2E, lint and build.
 - Commit: `feat(accounts): implement GraphQL models inputs and mappers`.
+
+## Lesson 33 — Account operations
+
+- Added authenticated create, list, and detail resolvers. The owner is derived exclusively from the guard; foreign and missing accounts have the same response.
+- Main files: `accounts.module.ts`, `accounts.resolver.ts`, `accounts.e2e-spec.ts`, `schema.gql`.
+- Verified: 264 unit tests, 32 integration tests, 22 E2E with a full AppModule account suite against qik_ledger_test, independent ownership checks, lint, typecheck, build, and full schema generation.
+- Commit: `feat(accounts): expose authenticated account operations through GraphQL`.

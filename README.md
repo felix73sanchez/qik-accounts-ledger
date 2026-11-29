@@ -213,3 +213,27 @@ mutation Login($input: LoginInput!) {
 Variables: `{"input":{"email":"demo@example.com","password":"<demo password>"}}`.
 Send the returned token as `Authorization: Bearer <accessToken>` on protected
 operations. Do not store credentials or tokens in committed examples.
+
+### Accounts
+
+Use a Bearer token for all account operations. Clients provide only the account
+type and currency; ownership comes from the verified token and the initial
+balance is `"0"`.
+
+```graphql
+mutation CreateAccount {
+  createAccount(input: { type: SAVINGS, currency: DOP }) {
+    id
+    status
+    balance
+  }
+}
+
+query ListAccounts {
+  accounts { id accountNumber currency balance }
+}
+
+query AccountDetails($id: ID!) {
+  account(id: $id) { id accountNumber status currency balance }
+}
+```

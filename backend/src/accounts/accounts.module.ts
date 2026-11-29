@@ -18,8 +18,12 @@ import { CreateAccountUseCase } from './application/use-cases/create-account.use
 import { ListAccountsUseCase } from './application/use-cases/list-accounts.use-case.js';
 import { GetAccountUseCase } from './application/use-cases/get-account.use-case.js';
 
+import { AuthModule } from '../auth/auth.module.js';
+import { AccountsResolver } from './presentation/graphql/accounts.resolver.js';
+
 @Module({
   imports: [
+    AuthModule,
     TypeOrmModule.forFeature([AccountOrmEntity]),
   ],
 
@@ -41,6 +45,7 @@ import { GetAccountUseCase } from './application/use-cases/get-account.use-case.
     CreateAccountUseCase,
     ListAccountsUseCase,
     GetAccountUseCase,
+    AccountsResolver,
   ],
 
   exports: [

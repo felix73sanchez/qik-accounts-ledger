@@ -2,10 +2,49 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type Account {
+  accountNumber: String!
+
+  """Saldo en unidades monetarias menores"""
+  balance: String!
+  createdAt: DateTime!
+  currency: Currency!
+  id: ID!
+  status: AccountStatus!
+  type: AccountType!
+  updatedAt: DateTime!
+}
+
+enum AccountStatus {
+  ACTIVE
+  BLOCKED
+  CLOSED
+}
+
+enum AccountType {
+  CHECKING
+  SAVINGS
+}
+
 type AuthPayload {
   accessToken: String!
   tokenType: String!
 }
+
+input CreateAccountInput {
+  currency: Currency!
+  type: AccountType!
+}
+
+enum Currency {
+  DOP
+  USD
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
 
 input LoginInput {
   email: String!
@@ -13,10 +52,14 @@ input LoginInput {
 }
 
 type Mutation {
+  createAccount(input: CreateAccountInput!): Account!
   login(input: LoginInput!): AuthPayload!
 }
 
 type Query {
+  account(id: ID!): Account!
+  accounts: [Account!]!
+
   """Retorna el estado de salud del servicio"""
   health: String!
 }

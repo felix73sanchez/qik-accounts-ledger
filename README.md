@@ -54,3 +54,32 @@ npm run start:dev
 ```bash
 docker compose down
 ```
+### Database migrations
+
+Generate a migration:
+
+```bash
+cd backend
+npm run migration:generate -- src/shared/infrastructure/database/migrations/MigrationName
+```
+
+Apply pending migrations:
+
+```bash
+npm run migration:run
+```
+
+Check migration status:
+
+```bash
+npm run migration:show
+```
+
+Revert the latest migration:
+
+```bash
+npm run migration:revert
+```
+
+Automatic schema synchronization is disabled.
+All database schema changes must be managed through migrations.

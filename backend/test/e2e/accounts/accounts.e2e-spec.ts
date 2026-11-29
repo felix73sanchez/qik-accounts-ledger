@@ -8,7 +8,7 @@ import {
   expect,
   it,
 } from '@jest/globals';
-import type { INestApplication } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
@@ -35,7 +35,7 @@ describe('Flujos financieros GraphQL con PostgreSQL', () => {
   let other: string;
   const fixturePassword = 'Password of an isolated test fixture!';
   let passwordHash: string;
-  let app: INestApplication;
+  let app: NestExpressApplication;
   let dataSource: DataSource | undefined;
   let ownerToken: string;
   let otherToken: string;
@@ -61,7 +61,7 @@ describe('Flujos financieros GraphQL con PostgreSQL', () => {
     const module = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
-    app = module.createNestApplication();
+    app = module.createNestApplication<NestExpressApplication>();
     configureApplication(app, app.get(ConfigService));
     await app.init();
 
@@ -463,6 +463,16 @@ describe('Flujos financieros GraphQL con PostgreSQL', () => {
         .getRepository(TransactionOrmEntity)
         .countBy({ accountId: id }),
     ).toBe(2);
+    const rows = await app
+      .get<DataSource>(DataSource)
+      .query<{ stored: string; net: string }[]>(
+        `SELECT a.balance::text AS stored,
+        SUM(CASE WHEN t.type = 'CREDIT' THEN t.amount ELSE -t.amount END)::text AS net
+        FROM accounts a JOIN transactions t ON t.account_id = a.id
+        WHERE a.id = $1 GROUP BY a.balance`,
+        [id],
+      );
+    expect(rows).toEqual([{ stored: '2', net: '2' }]);
   });
 
   it('devuelve el mismo movimiento en reintentos secuenciales y rechaza importes inválidos', async () => {

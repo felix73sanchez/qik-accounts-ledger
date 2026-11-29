@@ -89,3 +89,12 @@ Target: finish and verify Lessons 29–40, preserving existing financial guarant
 - The suite hard-selects local qik_ledger_test, applies its existing migrations, cleans only generated fixture records in FK order, and closes the application.
 - Verified: 290 unit, 32 integration, 33 E2E, lint, build, and test typecheck.
 - Commit: `test(e2e): verify complete authenticated financial workflows`.
+
+## Lesson 40 — Backend security and quality
+
+- Hardened HTTP/GraphQL with explicit CORS, 64 KiB body limits, CSRF prevention, token/recursive-selection budgets, weighted complexity, depth checks, and a bounded per-IP login quota. Standard development introspection continues to work; production tools and detailed error logging remain off.
+- Scoped Apollo to GraphQL Tools utils 12.0.2 for GHSA-c4qx-w738-7hr3. Production npm audit: zero; full audit: 23 development findings (2 high, 19 moderate, 2 low). No automatic major downgrades.
+- Main files: `configure-application.ts`, `graphql-operation-policy.ts`, `graphql-error-format.ts`, `package-lock.json`, `docs/backend-review.md`.
+- Final: 294 unit, 32 integration, 36 E2E; lint, build, test typecheck, independent policy probes and migration status passed. Unit coverage: 81.43% lines, 75.75% branches, 79.57% statements, 66.95% functions.
+- Full compiled Nest startup passed in development and production. Live checks verified both health endpoints, dev-only GraphiQL/introspection/Swagger, real Argon2id login, exact high-value credit, Redis generation advance after committed append, and identical regenerated SDL. No new migration or frontend work.
+- Commit: `refactor(backend): complete security quality and architecture review`.

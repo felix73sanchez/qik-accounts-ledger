@@ -23,14 +23,14 @@ and automated testing.
 ## Project Structure
 
 - backend: NestJS API
-- frontend: React Native application 
+- frontend: React Native application (not part of this backend delivery)
 
 ## Local Development
 
 ### Prerequisites
 
-- Node.js
-- npm
+- Node.js 26 (verified with 26.12.0)
+- npm 11
 - Docker
 - Docker Compose
 
@@ -154,7 +154,8 @@ Set `NODE_ENV=development` to enable GraphiQL and schema introspection.
 Open `/graphql` in a browser to use GraphiQL. Both are disabled outside development.
 
 Run backend commands from `backend/`: Nest generates `backend/schema.gql`
-from the code-first resolvers at startup. Do not edit the generated file by hand.
+from the code-first resolvers at startup outside test mode. Test suites use
+in-memory schemas. Do not edit the generated file by hand.
 
 ### Health Check
 
@@ -301,3 +302,15 @@ database or Redis readiness. In development, Swagger UI is available at
 `/docs`, with OpenAPI JSON at `/docs-json`. Swagger documents the REST routes
 only; use the generated SDL and GraphiQL for GraphQL. Neither interactive
 interface is enabled in production.
+
+## Security and Architecture
+
+See the [backend review](docs/backend-review.md) for architecture, financial
+invariants, deployment controls and known limits. Set
+`CORS_ALLOWED_ORIGINS` to a comma-separated list of exact browser origins,
+or leave it empty. Keep database and Redis endpoints private.
+
+The GraphQL API rejects bodies above 64 KiB, bounds document size, nesting
+and operation cost, and permits at most 10 login attempts per observed peer
+IP per minute per process. These controls do not replace edge TLS or
+coordinated rate limiting for a multi-instance deployment.

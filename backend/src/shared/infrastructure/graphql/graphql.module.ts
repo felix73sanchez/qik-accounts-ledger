@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver, type ApolloDriverConfig } from '@nestjs/apollo';
 import { join } from 'node:path';
+import { graphqlOperationPolicy } from './graphql-operation-policy.js';
 import { formatGraphqlError } from './graphql-error-format.js';
 import type { GraphQLContext } from './types/graphql-context.type.js';
 import { HealthResolver } from '../../presentation/graphql/health.resolver.js';
@@ -30,6 +31,10 @@ import { HealthResolver } from '../../presentation/graphql/health.resolver.js';
 
           sortSchema: true,
           autoTransformHttpErrors: false,
+          csrfPrevention: true,
+          parseOptions: { maxTokens: 1000 },
+          maxRecursiveSelections: isDevelopment ? 1000 : 250,
+          plugins: [graphqlOperationPolicy(isDevelopment)],
           formatError: formatGraphqlError,
 
           graphiql: isDevelopment,

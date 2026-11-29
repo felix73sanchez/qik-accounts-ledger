@@ -79,6 +79,16 @@ export function formatGraphqlError(
           'GRAPHQL_VALIDATION_FAILED',
         );
       }
+      case 'QUERY_TOO_COMPLEX':
+        return result(
+          'La consulta GraphQL excede el límite permitido',
+          'QUERY_TOO_COMPLEX',
+        );
+      case 'RATE_LIMITED':
+        return result(
+          'Demasiados intentos de inicio de sesión',
+          'RATE_LIMITED',
+        );
       case 'GRAPHQL_PARSE_FAILED':
         return result(
           'La consulta GraphQL no tiene una sintaxis válida',

@@ -1,3 +1,4 @@
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { describe, expect, it } from '@jest/globals';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
@@ -15,7 +16,7 @@ describe('Documentación HTTP', () => {
         controllers: [AppController],
         providers: [AppService],
       }).compile();
-      const app = module.createNestApplication();
+      const app = module.createNestApplication<NestExpressApplication>();
       try {
         configureApplication(app, new ConfigService({ NODE_ENV: environment }));
         await app.init();

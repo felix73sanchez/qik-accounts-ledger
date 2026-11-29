@@ -44,3 +44,11 @@ Target: finish and verify Lessons 29–40, preserving existing financial guarant
 - Main files: `accounts.module.ts`, `accounts.resolver.ts`, `accounts.e2e-spec.ts`, `schema.gql`.
 - Verified: 264 unit tests, 32 integration tests, 22 E2E with a full AppModule account suite against qik_ledger_test, independent ownership checks, lint, typecheck, build, and full schema generation.
 - Commit: `feat(accounts): expose authenticated account operations through GraphQL`.
+
+## Lesson 34 — Ledger contracts and persisted bounds
+
+- Added GraphQL transaction, pagination and summary models; validated identifiers, enums, dates, pagination, text and exact positive decimal inputs.
+- Persisted values cannot exceed signed PostgreSQL BIGINT. Historical totals remain arbitrary-precision Money; credit validates before changing balance, and transaction text is checked before writes.
+- Main files: `ledger/presentation/graphql/`, `transaction.entity.ts`, `account.entity.ts`, `persisted-money-limit.ts`.
+- Verified: 276 unit tests, 32 integration tests, 22 unchanged E2E cases passed before enabling the ledger resolver; subsequent combined E2E passed 26. Lint/build/typecheck and independent amount/Unicode checks passed.
+- Commit: `feat(ledger): implement GraphQL transaction models and inputs`.

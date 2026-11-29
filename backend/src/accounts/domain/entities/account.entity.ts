@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { MAX_PERSISTED_MINOR_UNITS } from '../../../shared/domain/value-objects/persisted-money-limit.js';
 import { Money } from '../../../shared/domain/value-objects/money.js';
 import { Currency } from '../../../shared/domain/enums/currency.enum.js';
 import { AccountType } from '../enums/account-type.enum.js';
@@ -125,7 +126,11 @@ static rehydrate(props: RehydrateAccountProps): Account {
     this.ensureActive();
     this.ensurePositiveAmount(amount);
 
-    this._balance = this._balance.add(amount);
+    const newBalance = this._balance.add(amount);
+    if (newBalance.amount > MAX_PERSISTED_MINOR_UNITS) {
+      throw new InvalidTransactionAmountError('El saldo excede el máximo permitido');
+    }
+    this._balance = newBalance;
     this.touch();
   }
 

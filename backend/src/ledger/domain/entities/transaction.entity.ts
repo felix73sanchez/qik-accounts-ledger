@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto';
+import { MAX_PERSISTED_MINOR_UNITS } from '../../../shared/domain/value-objects/persisted-money-limit.js';
+import { MAX_TRANSACTION_DESCRIPTION_LENGTH, MAX_TRANSACTION_REFERENCE_LENGTH } from '../types/transaction-text-limits.js';
 import { Money } from '../../../shared/domain/value-objects/money.js';
 import { TransactionType } from '../enums/transaction-type.enum.js';
 import { InvalidTransactionError } from '../errors/invalid-transaction.error.js';
@@ -115,6 +117,18 @@ export class Transaction {
       throw new InvalidTransactionError(
         'La descripción de la transacción es obligatoria',
       );
+    }
+
+    if ([props.amount, props.balanceBefore, props.balanceAfter].some((money) => money.amount > MAX_PERSISTED_MINOR_UNITS)) {
+      throw new InvalidTransactionError('El importe o saldo excede el máximo permitido');
+    }
+
+    if (Array.from(props.description.trim()).length > MAX_TRANSACTION_DESCRIPTION_LENGTH) {
+      throw new InvalidTransactionError('La descripción de la transacción excede la longitud permitida');
+    }
+
+    if (Array.from(props.reference?.trim() ?? '').length > MAX_TRANSACTION_REFERENCE_LENGTH) {
+      throw new InvalidTransactionError('La referencia de la transacción excede la longitud permitida');
     }
 
     if (

@@ -31,6 +31,7 @@ import { Currency } from '../../../src/shared/domain/enums/currency.enum.js';
 import { User } from '../../../src/users/domain/entities/user.entity.js';
 import { UserOrmEntity } from '../../../src/users/infrastructure/persistence/entities/user.orm-entity.js';
 import { TypeOrmUserRepository } from '../../../src/users/infrastructure/persistence/repositories/typeorm-user.repository.js';
+import { RegisterTransactionUseCase } from '../../../src/ledger/application/use-cases/register-transaction.use-case.js';
 
 describe('TypeOrmUnitOfWork - Integración', () => {
   let dataSource: DataSource;
@@ -40,6 +41,7 @@ describe('TypeOrmUnitOfWork - Integración', () => {
   let account: Account;
   let user: User;
   let userRepository: TypeOrmUserRepository;
+  let registerTransactionUseCase: RegisterTransactionUseCase;
 
   beforeAll(async () => {
     dataSource = createTestDataSource();
@@ -51,6 +53,9 @@ describe('TypeOrmUnitOfWork - Integración', () => {
 
     unitOfWork = new TypeOrmUnitOfWork(dataSource);
 
+    registerTransactionUseCase =
+  new RegisterTransactionUseCase(unitOfWork);
+
     accountRepository = new TypeOrmAccountRepository(
       dataSource.getRepository(AccountOrmEntity),
     );
@@ -61,6 +66,8 @@ describe('TypeOrmUnitOfWork - Integración', () => {
 
     userRepository = new TypeOrmUserRepository(
       dataSource.getRepository(UserOrmEntity),
+    
+      
 );
   });
 
@@ -121,45 +128,19 @@ beforeEach(async () => {
     }
   });
 
-  // Aquí incorporaremos los casos de prueba
-  function registerTransaction(
+  // casos de prueba
+ function registerTransaction(
   accountId: string,
   type: TransactionType,
   amount: Money,
 ): Promise<Transaction> {
-  return unitOfWork.execute(
-    async ({ accounts, transactions }) => {
-      const currentAccount =
-        await accounts.findByIdForUpdate(accountId);
-
-      if (!currentAccount) {
-        throw new Error('La cuenta no existe');
-      }
-
-      const balanceBefore = currentAccount.balance;
-
-      if (type === TransactionType.CREDIT) {
-        currentAccount.credit(amount);
-      } else {
-        currentAccount.debit(amount);
-      }
-
-      const transaction = Transaction.create({
-        accountId,
-        type,
-        amount,
-        balanceBefore,
-        balanceAfter: currentAccount.balance,
-        description: 'Movimiento de prueba',
-      });
-
-      await accounts.save(currentAccount);
-
-      await transactions.append(transaction);
-
-      return transaction;
-    },
-  );
+  return registerTransactionUseCase.execute({
+    userId: user.id,
+    accountId,
+    type,
+    amount,
+    description: 'Movimiento de prueba',
+  });
 }
 
 it('debe persistir el saldo y el movimiento de forma atómica', async () => {

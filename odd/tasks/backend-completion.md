@@ -1,0 +1,26 @@
+# Backend completion: Lessons 29–40
+Branch: feat/backend-completion. Delivery: independent local Conventional Commits; no push.
+Runner: Jest, Supertest, PostgreSQL test database, Oxlint and Nest build.
+
+## Specs
+- S29: “Evita que las pruebas sobrescriban el schema.gql versionado con esquemas parciales.”
+- S30: “Reutiliza TOKEN_SERVICE y los contratos existentes.”
+- S31: “Mutation login.”
+- S32: “No permitas que el cliente establezca el saldo inicial, estado interno o propietario de una cuenta.”
+- S33: “Mutation createAccount.” “Query accounts.” “Query account.”
+- S34: “Los importes recibidos deben convertirse directamente desde strings a bigint.”
+- S35: “Todas las operaciones financieras deben estar protegidas mediante JWT y validación de propiedad.”
+- S36: “Define códigos de error estables dentro de extensions.code”
+- S37: “No caches saldos o resúmenes financieros si no puedes justificar y garantizar la consistencia requerida.”
+- S38: “Configura Swagger para los endpoints REST existentes y aquellos que estén justificados por la prueba técnica.”
+- S39: “Las pruebas deben ejecutar la aplicación real con PostgreSQL de pruebas.”
+- S40: “Realiza una auditoría completa del backend.”
+
+## Tasks
+- T29 — S29 — inline — verified; fix(graphql): isolate schema generation in tests
+- T30 — S30 — inline, independent auth verification already observed — pending
+- T31–T40 — S31–S40 — pending
+
+## Log
+- L1 — User request: “Comienza ahora con la inspección del repositorio y continúa hasta completar la Lección 40.”
+- Inspection: PostgreSQL and Redis containers healthy; Lesson 29 committed, Lesson 30 implemented but uncommitted; no assessment document found among tracked docs. Unrelated .gitignore and .atl/ changes must remain outside commits.

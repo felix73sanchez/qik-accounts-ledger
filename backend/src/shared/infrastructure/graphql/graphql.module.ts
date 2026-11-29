@@ -1,13 +1,7 @@
 import { Module } from '@nestjs/common';
-import {
-  ConfigModule,
-  ConfigService,
-} from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { GraphQLModule } from '@nestjs/graphql';
-import {
-  ApolloDriver,
-  type ApolloDriverConfig,
-} from '@nestjs/apollo';
+import { ApolloDriver, type ApolloDriverConfig } from '@nestjs/apollo';
 import { join } from 'node:path';
 import type { GraphQLContext } from './types/graphql-context.type.js';
 import { HealthResolver } from '../../presentation/graphql/health.resolver.js';
@@ -21,22 +15,17 @@ import { HealthResolver } from '../../presentation/graphql/health.resolver.js';
 
       inject: [ConfigService],
 
-      useFactory: (
-        configService: ConfigService,
-      ): ApolloDriverConfig => {
-        const isDevelopment =
-          configService.get<string>('NODE_ENV') ===
-          'development';
+      useFactory: (configService: ConfigService): ApolloDriverConfig => {
+        const environment = configService.get<string>('NODE_ENV');
+        const isDevelopment = environment === 'development';
 
         return {
           driver: ApolloDriver,
 
           path: '/graphql',
 
-          autoSchemaFile: join(
-            process.cwd(),
-            'schema.gql',
-          ),
+          autoSchemaFile:
+            environment === 'test' ? true : join(process.cwd(), 'schema.gql'),
 
           sortSchema: true,
 
@@ -44,13 +33,9 @@ import { HealthResolver } from '../../presentation/graphql/health.resolver.js';
 
           introspection: isDevelopment,
 
-          includeStacktraceInErrorResponses:
-            isDevelopment,
+          includeStacktraceInErrorResponses: isDevelopment,
 
-          context: ({
-            req,
-            res,
-          }: GraphQLContext): GraphQLContext => ({
+          context: ({ req, res }: GraphQLContext): GraphQLContext => ({
             req,
             res,
           }),

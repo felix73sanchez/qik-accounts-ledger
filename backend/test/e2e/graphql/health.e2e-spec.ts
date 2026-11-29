@@ -1,10 +1,4 @@
-import {
-  describe,
-  it,
-  expect,
-  beforeAll,
-  afterAll,
-} from '@jest/globals';
+import { describe, it, expect, beforeAll, afterAll } from '@jest/globals';
 
 import { Test } from '@nestjs/testing';
 
@@ -15,6 +9,7 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 
 import type { Server } from 'node:http';
+import { stat } from 'node:fs/promises';
 
 import { GraphqlApiModule } from '../../../src/shared/infrastructure/graphql/graphql.module.js';
 
@@ -22,13 +17,18 @@ describe('GraphQL Health - E2E', () => {
   let app: INestApplication;
 
   let server: Server;
+  let schemaModifiedAt: bigint;
 
   beforeAll(async () => {
+    schemaModifiedAt = (await stat('schema.gql', { bigint: true })).mtimeNs;
     const moduleRef = await Test.createTestingModule({
       imports: [
         ConfigModule.forRoot({
           isGlobal: true,
           ignoreEnvFile: true,
+          ignoreEnvVars: true,
+          skipProcessEnv: true,
+          load: [() => ({ NODE_ENV: 'test' })],
         }),
 
         GraphqlApiModule,
@@ -46,6 +46,12 @@ describe('GraphQL Health - E2E', () => {
     if (app) {
       await app.close();
     }
+  });
+
+  it('no sobrescribe el esquema versionado al inicializar GraphQL', async () => {
+    expect((await stat('schema.gql', { bigint: true })).mtimeNs).toBe(
+      schemaModifiedAt,
+    );
   });
 
   it('debe ejecutar correctamente una consulta GraphQL', async () => {
@@ -93,8 +99,6 @@ describe('GraphQL Health - E2E', () => {
 
     expect(body.errors).toHaveLength(1);
 
-    expect(body.errors?.[0]?.message).toContain(
-      'unknownField',
-    );
+    expect(body.errors?.[0]?.message).toContain('unknownField');
   });
 });

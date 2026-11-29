@@ -150,7 +150,11 @@ Apollo Server, and the code-first approach.
 
 http://localhost:3000/graphql
 
-GraphiQL is available in the development environment.
+Set `NODE_ENV=development` to enable GraphiQL and schema introspection.
+Open `/graphql` in a browser to use GraphiQL. Both are disabled outside development.
+
+Run backend commands from `backend/`: Nest generates `backend/schema.gql`
+from the code-first resolvers at startup. Do not edit the generated file by hand.
 
 ### Health Check
 
@@ -170,15 +174,17 @@ Expected response:
 
 ### Monetary Amounts
 
-Monetary values are represented internally using
-bigint and minor currency units.
-
-The GraphQL API represents monetary amounts as
-strings to preserve integer precision.
+The current schema exposes only `health`. Future financial fields will expose
+minor-unit amounts as strings to preserve the precision of the internal
+`bigint` values.
 
 For example, "140000" DOP represents RD$1,400.00.
 
 ### End-to-End Tests
+
+The GraphQL E2E suite exercises `/graphql` through Supertest without PostgreSQL.
+The `health` query confirms that GraphQL responds; it does not check database
+or cache readiness.
 
     cd backend
     npm run test:e2e

@@ -30,3 +30,10 @@ Target: finish and verify Lessons 29–40, preserving existing financial guarant
 - Main files: `auth/presentation/graphql/`, `auth.module.ts`, `login.e2e-spec.ts`, `schema.gql`.
 - Verified: 261 unit tests on the initial slice; the expanded working tree passed 263 unit, 32 integration, 19 E2E, lint and build. Independent Apollo probes found no blockers. All three migrations are applied in the test database.
 - Commit: `feat(auth): expose authentication through GraphQL`.
+
+## Lesson 32 — Account GraphQL contracts
+
+- Added presentation-only Account and CreateAccountInput types, registered enums, and mapped bigint balances to exact decimal strings without exposing ownership.
+- Main files: `accounts/presentation/graphql/` and `shared/presentation/graphql/currency.enum.ts`. Resolver wiring belongs to Lesson 33.
+- Verified: 263 unit tests (including precision above Number.MAX_SAFE_INTEGER and strict input validation), 32 integration, 19 E2E, lint and build.
+- Commit: `feat(accounts): implement GraphQL models inputs and mappers`.

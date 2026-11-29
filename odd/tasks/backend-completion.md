@@ -20,7 +20,8 @@ Runner: Jest, Supertest, PostgreSQL test database, Oxlint and Nest build.
 - T29 — S29 — inline — verified; fix(graphql): isolate schema generation in tests
 - T30 — S30 — inline with independent verifier — verified; feat(auth): implement GraphQL JWT guard and current user decorator
 - T31 — S31 — inline with independent verifier — verified; feat(auth): expose authentication through GraphQL
-- T32–T40 — S32–S40 — pending
+- T32 — S32 — inline — verified; feat(accounts): implement GraphQL models inputs and mappers
+- T33–T40 — S33–S40 — pending
 
 ## Log
 - L1 — User request: “Comienza ahora con la inspección del repositorio y continúa hasta completar la Lección 40.”

@@ -174,9 +174,9 @@ Expected response:
 
 ### Monetary Amounts
 
-The current schema exposes only `health`. Future financial fields will expose
-minor-unit amounts as strings to preserve the precision of the internal
-`bigint` values.
+Financial fields use decimal integer strings in minor currency units to
+preserve the full precision of the internal `bigint` values. Never send
+financial amounts as JSON numbers.
 
 For example, "140000" DOP represents RD$1,400.00.
 

@@ -237,3 +237,29 @@ query AccountDetails($id: ID!) {
   account(id: $id) { id accountNumber status currency balance }
 }
 ```
+
+### Ledger
+
+All ledger operations use the same Bearer token. Submit credits and debits
+through `registerTransaction` with `type: CREDIT` or `DEBIT`. Use one fresh UUID
+as `idempotencyKey` per logical operation; retry with that same key and identical
+data. Reusing a key for different data is an error.
+
+```graphql
+mutation RegisterMovement($input: RegisterTransactionInput!) {
+  registerTransaction(input: $input) { id amount balanceAfter }
+}
+
+query Statement($input: ListTransactionsInput!, $accountId: ID!) {
+  transactions(input: $input) {
+    items { id type amount createdAt }
+    total
+    totalPages
+  }
+  balanceSummary(accountId: $accountId) { balance totalCredits totalDebits }
+}
+```
+
+Mutation input example: `{"accountId":"<account UUID>","type":"CREDIT","currency":"DOP","amount":"140000","description":"Deposit","idempotencyKey":"<new UUID>"}`.
+For transaction queries, `input` accepts `accountId`, optional `type`,
+ISO 8601 `from`/`to`, and `page`/`limit` (defaults 1/20, maximum limit 100).

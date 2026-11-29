@@ -19,8 +19,12 @@ import { RegisterTransactionUseCase } from './application/use-cases/register-tra
 import { ListTransactionsUseCase } from './application/use-cases/list-transactions.use-case.js';
 import { BalanceSummaryUseCase } from './application/use-cases/balance-summary.use-case.js';
 
+import { AuthModule } from '../auth/auth.module.js';
+import { LedgerResolver } from './presentation/graphql/ledger.resolver.js';
+
 @Module({
   imports: [
+    AuthModule,
     AccountsModule,
 
     TypeOrmModule.forFeature([
@@ -60,6 +64,7 @@ import { BalanceSummaryUseCase } from './application/use-cases/balance-summary.u
     ListTransactionsUseCase,
 
     BalanceSummaryUseCase,
+    LedgerResolver,
   ],
 
   exports: [

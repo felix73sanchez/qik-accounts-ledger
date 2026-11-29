@@ -52,3 +52,10 @@ Target: finish and verify Lessons 29–40, preserving existing financial guarant
 - Main files: `ledger/presentation/graphql/`, `transaction.entity.ts`, `account.entity.ts`, `persisted-money-limit.ts`.
 - Verified: 276 unit tests, 32 integration tests, 22 unchanged E2E cases passed before enabling the ledger resolver; subsequent combined E2E passed 26. Lint/build/typecheck and independent amount/Unicode checks passed.
 - Commit: `feat(ledger): implement GraphQL transaction models and inputs`.
+
+## Lesson 35 — Ledger operations
+
+- Added authenticated registerTransaction, transactions and balanceSummary. Resolvers map DTOs and delegate ownership, idempotency and pessimistic locking to existing use cases.
+- Main files: `ledger.resolver.ts`, `ledger.module.ts`, PostgreSQL account/ledger E2E, and generated schema.
+- Verified: 277 unit tests, 32 integration tests and 26 E2E, including concurrent idempotency, rejected writes, filtered pagination and aggregates above BIGINT. Lint, build, typecheck, full schema generation and independent adapter checks passed.
+- Commit: `feat(ledger): expose financial operations through GraphQL`.

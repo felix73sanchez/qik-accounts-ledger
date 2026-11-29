@@ -9,6 +9,7 @@ import { AccountStatus } from '../../../src/accounts/domain/enums/account-status
 import { AccountType } from '../../../src/accounts/domain/enums/account-type.enum.js';
 import { Currency } from '../../../src/shared/domain/enums/currency.enum.js';
 import { AppModule } from '../../../src/app.module.js';
+import { TransactionOrmEntity } from '../../../src/ledger/infrastructure/persistence/entities/transaction.orm-entity.js';
 import { AccountOrmEntity } from '../../../src/accounts/infrastructure/persistence/entities/account.orm-entity.js';
 import {
   TOKEN_SERVICE,
@@ -78,9 +79,14 @@ describe('Cuentas GraphQL con PostgreSQL', () => {
   afterAll(async () => {
     try {
       if (dataSource?.options.database === 'qik_ledger_test') {
-        await dataSource
-          .getRepository(AccountOrmEntity)
-          .delete({ userId: In([owner, other]) });
+        const accounts = dataSource.getRepository(AccountOrmEntity);
+        const fixtures = await accounts.findBy({ userId: In([owner, other]) });
+        if (fixtures.length) {
+          await dataSource
+            .getRepository(TransactionOrmEntity)
+            .delete({ accountId: In(fixtures.map(({ id }) => id)) });
+          await accounts.delete({ userId: In([owner, other]) });
+        }
         await dataSource
           .getRepository(UserOrmEntity)
           .delete({ id: In([owner, other]) });
@@ -97,7 +103,7 @@ describe('Cuentas GraphQL con PostgreSQL', () => {
   function graphql(
     query: string,
     token?: string,
-    variables?: Record<string, string>,
+    variables?: Record<string, unknown>,
   ) {
     const call = request(app.getHttpServer())
       .post('/graphql')
@@ -173,5 +179,172 @@ describe('Cuentas GraphQL con PostgreSQL', () => {
       data: null,
       errors: [{ message: 'El identificador de la cuenta no es válido' }],
     });
+  });
+
+  async function newLedgerAccount(): Promise<string> {
+    const result = await graphql(
+      'mutation { createAccount(input: { type: SAVINGS, currency: DOP }) { id } }',
+      ownerToken,
+    ).expect(200);
+    expect(result.body.errors).toBeUndefined();
+    const id: unknown = result.body.data.createAccount.id;
+    if (typeof id !== 'string')
+      throw new Error('No se generó el identificador de prueba');
+    return id;
+  }
+
+  const movement =
+    'mutation ($input: RegisterTransactionInput!) { registerTransaction(input: $input) { id amount balanceAfter } }';
+  const summaryQuery =
+    'query ($id: ID!) { balanceSummary(accountId: $id) { balance totalCredits totalDebits } }';
+  function register(
+    accountId: string,
+    type: string,
+    amount: string,
+    idempotencyKey = randomUUID(),
+    currency = 'DOP',
+    token = ownerToken,
+  ) {
+    return graphql(movement, token, {
+      input: {
+        accountId,
+        type,
+        amount,
+        idempotencyKey,
+        currency,
+        description: 'Movimiento',
+      },
+    });
+  }
+
+  it('mantiene precisión, filtros, paginación y resumen tras créditos y débitos', async () => {
+    const id = await newLedgerAccount();
+    const credit = await register(id, 'CREDIT', '9007199254740993').expect(200);
+    expect(credit.body.data?.registerTransaction).toMatchObject({
+      amount: '9007199254740993',
+      balanceAfter: '9007199254740993',
+    });
+    const debit = await register(id, 'DEBIT', '3').expect(200);
+    expect(debit.body.data?.registerTransaction).toMatchObject({
+      amount: '3',
+      balanceAfter: '9007199254740990',
+    });
+    const query =
+      'query ($input: ListTransactionsInput!) { transactions(input: $input) { items { type amount } total totalPages } }';
+    await graphql(query, ownerToken, {
+      input: {
+        accountId: id,
+        type: 'DEBIT',
+        from: '2000-01-01T00:00:00.000Z',
+        to: '2100-01-01T00:00:00.000Z',
+        page: 1,
+        limit: 1,
+      },
+    })
+      .expect(200)
+      .expect({
+        data: {
+          transactions: {
+            items: [{ type: 'DEBIT', amount: '3' }],
+            total: 1,
+            totalPages: 1,
+          },
+        },
+      });
+    await graphql(summaryQuery, ownerToken, { id })
+      .expect(200)
+      .expect({
+        data: {
+          balanceSummary: {
+            balance: '9007199254740990',
+            totalCredits: '9007199254740993',
+            totalDebits: '3',
+          },
+        },
+      });
+  });
+
+  it('aplica una sola vez solicitudes concurrentes y rechaza un conflicto', async () => {
+    const id = await newLedgerAccount();
+    const key = randomUUID();
+    const [first, second] = await Promise.all([
+      register(id, 'CREDIT', '10', key).expect(200),
+      register(id, 'CREDIT', '10', key).expect(200),
+    ]);
+    expect(first.body.data?.registerTransaction).toMatchObject({
+      id: expect.any(String),
+      amount: '10',
+      balanceAfter: '10',
+    });
+    expect(second.body).toEqual(first.body);
+    expect(
+      (await register(id, 'CREDIT', '20', key).expect(200)).body,
+    ).toMatchObject({ data: null, errors: [expect.any(Object)] });
+    await graphql(summaryQuery, ownerToken, { id })
+      .expect(200)
+      .expect({
+        data: {
+          balanceSummary: {
+            balance: '10',
+            totalCredits: '10',
+            totalDebits: '0',
+          },
+        },
+      });
+  });
+
+  it('preserva el saldo al rechazar fondos insuficientes, otra moneda y operaciones ajenas', async () => {
+    const id = await newLedgerAccount();
+    const responses = await Promise.all([
+      register(id, 'DEBIT', '1').expect(200),
+      register(id, 'CREDIT', '1', randomUUID(), 'USD').expect(200),
+      register(id, 'CREDIT', '1', randomUUID(), 'DOP', otherToken).expect(200),
+    ]);
+    for (const response of responses) {
+      expect(response.body).toMatchObject({
+        data: null,
+        errors: [expect.any(Object)],
+      });
+    }
+    await graphql(summaryQuery, ownerToken, { id })
+      .expect(200)
+      .expect({
+        data: {
+          balanceSummary: { balance: '0', totalCredits: '0', totalDebits: '0' },
+        },
+      });
+  });
+
+  it('rechaza el desbordamiento del saldo sin bloquear agregados históricos mayores', async () => {
+    const id = await newLedgerAccount();
+    const max = '9223372036854775807';
+    const credit = await register(id, 'CREDIT', max).expect(200);
+    expect(credit.body.data?.registerTransaction).toMatchObject({
+      amount: max,
+      balanceAfter: max,
+    });
+    expect((await register(id, 'CREDIT', '1').expect(200)).body).toMatchObject({
+      data: null,
+      errors: [expect.any(Object)],
+    });
+    expect(
+      (await register(id, 'DEBIT', max).expect(200)).body.data
+        ?.registerTransaction,
+    ).toMatchObject({ balanceAfter: '0' });
+    expect(
+      (await register(id, 'CREDIT', max).expect(200)).body.data
+        ?.registerTransaction,
+    ).toMatchObject({ balanceAfter: max });
+    await graphql(summaryQuery, ownerToken, { id })
+      .expect(200)
+      .expect({
+        data: {
+          balanceSummary: {
+            balance: max,
+            totalCredits: '18446744073709551614',
+            totalDebits: max,
+          },
+        },
+      });
   });
 });

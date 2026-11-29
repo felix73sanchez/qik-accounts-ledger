@@ -31,6 +31,14 @@ type AuthPayload {
   tokenType: String!
 }
 
+type BalanceSummary {
+  accountId: ID!
+  balance: String!
+  currency: Currency!
+  totalCredits: String!
+  totalDebits: String!
+}
+
 input CreateAccountInput {
   currency: Currency!
   type: AccountType!
@@ -46,6 +54,15 @@ A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date
 """
 scalar DateTime
 
+input ListTransactionsInput {
+  accountId: ID!
+  from: DateTime
+  limit: Int
+  page: Int
+  to: DateTime
+  type: TransactionType
+}
+
 input LoginInput {
   email: String!
   password: String!
@@ -54,12 +71,54 @@ input LoginInput {
 type Mutation {
   createAccount(input: CreateAccountInput!): Account!
   login(input: LoginInput!): AuthPayload!
+  registerTransaction(input: RegisterTransactionInput!): Transaction!
+}
+
+type PaginatedTransactions {
+  items: [Transaction!]!
+  limit: Int!
+  page: Int!
+  total: Int!
+  totalPages: Int!
 }
 
 type Query {
   account(id: ID!): Account!
   accounts: [Account!]!
+  balanceSummary(accountId: ID!): BalanceSummary!
 
   """Retorna el estado de salud del servicio"""
   health: String!
+  transactions(input: ListTransactionsInput!): PaginatedTransactions!
+}
+
+input RegisterTransactionInput {
+  accountId: ID!
+
+  """Importe entero positivo en unidades monetarias menores"""
+  amount: String!
+  currency: Currency!
+  description: String!
+  idempotencyKey: ID!
+  reference: String
+  type: TransactionType!
+}
+
+type Transaction {
+  accountId: ID!
+  amount: String!
+  balanceAfter: String!
+  balanceBefore: String!
+  createdAt: DateTime!
+  currency: Currency!
+  description: String!
+  id: ID!
+  idempotencyKey: ID!
+  reference: String
+  type: TransactionType!
+}
+
+enum TransactionType {
+  CREDIT
+  DEBIT
 }

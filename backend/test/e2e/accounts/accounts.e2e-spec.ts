@@ -160,7 +160,12 @@ describe('Cuentas GraphQL con PostgreSQL', () => {
     }).expect(200);
     expect(foreign.body).toMatchObject({
       data: null,
-      errors: [{ message: 'La cuenta bancaria no existe' }],
+      errors: [
+        {
+          message: 'La cuenta bancaria no existe',
+          extensions: { code: 'ACCOUNT_NOT_FOUND' },
+        },
+      ],
     });
     expect(missing.body.errors[0].message).toBe(foreign.body.errors[0].message);
   });
@@ -169,7 +174,12 @@ describe('Cuentas GraphQL con PostgreSQL', () => {
     const unauthenticated = await graphql('{ accounts { id } }').expect(200);
     expect(unauthenticated.body).toMatchObject({
       data: null,
-      errors: [{ message: 'Credenciales de acceso inválidas' }],
+      errors: [
+        {
+          message: 'Credenciales de acceso inválidas',
+          extensions: { code: 'UNAUTHENTICATED' },
+        },
+      ],
     });
     const invalid = await graphql(
       '{ account(id: "not-a-uuid") { id } }',
@@ -177,7 +187,12 @@ describe('Cuentas GraphQL con PostgreSQL', () => {
     ).expect(200);
     expect(invalid.body).toMatchObject({
       data: null,
-      errors: [{ message: 'El identificador de la cuenta no es válido' }],
+      errors: [
+        {
+          message: 'El identificador de la cuenta no es válido',
+          extensions: { code: 'BAD_USER_INPUT' },
+        },
+      ],
     });
   });
 
@@ -279,7 +294,10 @@ describe('Cuentas GraphQL con PostgreSQL', () => {
     expect(second.body).toEqual(first.body);
     expect(
       (await register(id, 'CREDIT', '20', key).expect(200)).body,
-    ).toMatchObject({ data: null, errors: [expect.any(Object)] });
+    ).toMatchObject({
+      data: null,
+      errors: [{ extensions: { code: 'IDEMPOTENCY_CONFLICT' } }],
+    });
     await graphql(summaryQuery, ownerToken, { id })
       .expect(200)
       .expect({
@@ -300,10 +318,15 @@ describe('Cuentas GraphQL con PostgreSQL', () => {
       register(id, 'CREDIT', '1', randomUUID(), 'USD').expect(200),
       register(id, 'CREDIT', '1', randomUUID(), 'DOP', otherToken).expect(200),
     ]);
-    for (const response of responses) {
+    const codes = [
+      'INSUFFICIENT_FUNDS',
+      'CURRENCY_MISMATCH',
+      'ACCOUNT_NOT_FOUND',
+    ];
+    for (const [index, response] of responses.entries()) {
       expect(response.body).toMatchObject({
         data: null,
-        errors: [expect.any(Object)],
+        errors: [{ extensions: { code: codes[index] } }],
       });
     }
     await graphql(summaryQuery, ownerToken, { id })
@@ -325,7 +348,7 @@ describe('Cuentas GraphQL con PostgreSQL', () => {
     });
     expect((await register(id, 'CREDIT', '1').expect(200)).body).toMatchObject({
       data: null,
-      errors: [expect.any(Object)],
+      errors: [{ extensions: { code: 'INVALID_TRANSACTION_AMOUNT' } }],
     });
     expect(
       (await register(id, 'DEBIT', max).expect(200)).body.data

@@ -59,3 +59,11 @@ Target: finish and verify Lessons 29–40, preserving existing financial guarant
 - Main files: `ledger.resolver.ts`, `ledger.module.ts`, PostgreSQL account/ledger E2E, and generated schema.
 - Verified: 277 unit tests, 32 integration tests and 26 E2E, including concurrent idempotency, rejected writes, filtered pagination and aggregates above BIGINT. Lint, build, typecheck, full schema generation and independent adapter checks passed.
 - Commit: `feat(ledger): expose financial operations through GraphQL`.
+
+## Lesson 36 — GraphQL error handling
+
+- Centralized Apollo error codes and response sanitization without changing domain exceptions.
+- Independent probes uncovered pre-existing validation messages reflecting inline literals. Masked those messages, preserving safe unknown-field diagnostics and a regression test.
+- Main files: `graphql-error-format.ts`, `graphql.module.ts`, account/ledger and login E2E.
+- Verified: 286 unit, 32 integration, 27 E2E, independent Apollo verification, lint/build/typecheck. Production Nest logging is a separate Lesson 40 review item.
+- Commit: `feat(graphql): implement centralized domain exception handling`.

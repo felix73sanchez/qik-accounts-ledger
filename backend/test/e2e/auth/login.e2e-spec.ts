@@ -93,7 +93,28 @@ describe('Inicio de sesión GraphQL', () => {
     const { body } = await login('user@example.com', 'incorrect').expect(200);
     expect(body).toMatchObject({
       data: null,
-      errors: [{ message: 'Las credenciales proporcionadas no son válidas' }],
+      errors: [
+        {
+          message: 'Las credenciales proporcionadas no son válidas',
+          extensions: { code: 'UNAUTHENTICATED' },
+        },
+      ],
     });
+  });
+  it('no devuelve detalles de una excepción inesperada', async () => {
+    execute.mockRejectedValueOnce(new Error('SELECT secret FROM credentials'));
+    const { body } = await login('user@example.com', 'password').expect(200);
+    expect(body).toMatchObject({
+      data: null,
+      errors: [
+        {
+          message: 'Ocurrió un error interno',
+          extensions: { code: 'INTERNAL_SERVER_ERROR' },
+        },
+      ],
+    });
+    expect(JSON.stringify(body)).not.toMatch(
+      /SELECT secret|stacktrace|credentials/,
+    );
   });
 });

@@ -263,3 +263,14 @@ query Statement($input: ListTransactionsInput!, $accountId: ID!) {
 Mutation input example: `{"accountId":"<account UUID>","type":"CREDIT","currency":"DOP","amount":"140000","description":"Deposit","idempotencyKey":"<new UUID>"}`.
 For transaction queries, `input` accepts `accountId`, optional `type`,
 ISO 8601 `from`/`to`, and `page`/`limit` (defaults 1/20, maximum limit 100).
+
+### GraphQL Errors
+
+Inspect `errors[].extensions.code` even if HTTP status is 200. An absent or
+invalid token is `UNAUTHENTICATED`, invalid input is `BAD_USER_INPUT` and an
+absent or foreign account is `ACCOUNT_NOT_FOUND`. Ledger errors include
+`INSUFFICIENT_FUNDS`, `INVALID_TRANSACTION_AMOUNT`, `CURRENCY_MISMATCH`,
+`INVALID_ACCOUNT_STATUS`, `IDEMPOTENCY_CONFLICT`, `INVALID_PAGINATION` and
+`INVALID_TRANSACTION_FILTER`. `FORBIDDEN` indicates explicit policy denial.
+Unexpected errors return a generic `INTERNAL_SERVER_ERROR`, without stack
+traces, database errors or internal exception metadata.

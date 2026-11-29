@@ -4,11 +4,14 @@ import {
   Column,
   Index,
   Check,
+  ManyToOne,
+  JoinColumn,
 } from 'typeorm';
 
 import { AccountType } from '../../../domain/enums/account-type.enum.js';
 import { AccountStatus } from '../../../domain/enums/account-status.enum.js';
 import { Currency } from '../../../../shared/domain/enums/currency.enum.js';
+import { UserOrmEntity } from '../../../../users/infrastructure/persistence/entities/user.orm-entity.js';
 
 @Entity('accounts')
 @Index('idx_accounts_user_id', ['userId'])
@@ -22,6 +25,15 @@ export class AccountOrmEntity {
     type: 'uuid',
   })
   userId!: string;
+
+@ManyToOne(() => UserOrmEntity, {
+  nullable: false,
+  onDelete: 'RESTRICT',
+})
+@JoinColumn({
+  name: 'user_id',
+})
+user!: UserOrmEntity;
 
   @Column({
     name: 'account_number',

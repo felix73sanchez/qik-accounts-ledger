@@ -16,41 +16,30 @@ import {
 } from 'typeorm';
 
 import { createTestDataSource } from '../setup/test-data-source.js';
-
 import { Account } from '../../../src/accounts/domain/entities/account.entity.js';
-
 import { AccountType } from '../../../src/accounts/domain/enums/account-type.enum.js';
-
 import { InsufficientFundsError } from '../../../src/accounts/domain/errors/insufficient-funds.error.js';
-
 import { AccountOrmEntity } from '../../../src/accounts/infrastructure/persistence/entities/account.orm-entity.js';
-
 import { TypeOrmAccountRepository } from '../../../src/accounts/infrastructure/persistence/repositories/typeorm-account.repository.js';
-
 import { Transaction } from '../../../src/ledger/domain/entities/transaction.entity.js';
-
 import { TransactionType } from '../../../src/ledger/domain/enums/transaction-type.enum.js';
-
 import { TransactionOrmEntity } from '../../../src/ledger/infrastructure/persistence/entities/transaction.orm-entity.js';
-
 import { TypeOrmTransactionRepository } from '../../../src/ledger/infrastructure/persistence/repositories/typeorm-transaction.repository.js';
-
 import { TypeOrmUnitOfWork } from '../../../src/ledger/infrastructure/persistence/unit-of-work/typeorm-unit-of-work.js';
-
 import { Money } from '../../../src/shared/domain/value-objects/money.js';
-
 import { Currency } from '../../../src/shared/domain/enums/currency.enum.js';
+import { User } from '../../../src/users/domain/entities/user.entity.js';
+import { UserOrmEntity } from '../../../src/users/infrastructure/persistence/entities/user.orm-entity.js';
+import { TypeOrmUserRepository } from '../../../src/users/infrastructure/persistence/repositories/typeorm-user.repository.js';
 
 describe('TypeOrmUnitOfWork - Integración', () => {
   let dataSource: DataSource;
-
   let unitOfWork: TypeOrmUnitOfWork;
-
   let accountRepository: TypeOrmAccountRepository;
-
   let transactionRepository: TypeOrmTransactionRepository;
-
   let account: Account;
+  let user: User;
+  let userRepository: TypeOrmUserRepository;
 
   beforeAll(async () => {
     dataSource = createTestDataSource();
@@ -69,26 +58,40 @@ describe('TypeOrmUnitOfWork - Integración', () => {
     transactionRepository = new TypeOrmTransactionRepository(
       dataSource.getRepository(TransactionOrmEntity),
     );
+
+    userRepository = new TypeOrmUserRepository(
+      dataSource.getRepository(UserOrmEntity),
+);
   });
 
-  beforeEach(async () => {
-    // Crea una cuenta independiente para cada prueba.
-    account = Account.create({
-      userId: randomUUID(),
-      accountNumber: randomUUID().replaceAll('-', '').slice(0, 20),
-      type: AccountType.SAVINGS,
-      currency: Currency.DOP,
-    });
-
-    await accountRepository.save(account);
+beforeEach(async () => {
+  // Crea un usuario independiente para cada prueba.
+  user = User.create({
+    email: `${randomUUID()}@example.com`,
+    passwordHash: 'simulated-password-hash',
   });
 
-  afterEach(async () => {
-    // Elimina exclusivamente los registros creados por la prueba.
-    if (!dataSource?.isInitialized || !account) {
-      return;
-    }
+  await userRepository.save(user);
 
+  // Crea una cuenta asociada al usuario existente.
+  account = Account.create({
+    userId: user.id,
+    accountNumber: randomUUID()
+      .replaceAll('-', '')
+      .slice(0, 20),
+    type: AccountType.SAVINGS,
+    currency: Currency.DOP,
+  });
+
+  await accountRepository.save(account);
+});
+
+ afterEach(async () => {
+  if (!dataSource?.isInitialized) {
+    return;
+  }
+
+  if (account) {
     await dataSource
       .getRepository(TransactionOrmEntity)
       .delete({
@@ -100,7 +103,16 @@ describe('TypeOrmUnitOfWork - Integración', () => {
       .delete({
         id: account.id,
       });
-  });
+  }
+
+  if (user) {
+    await dataSource
+      .getRepository(UserOrmEntity)
+      .delete({
+        id: user.id,
+      });
+  }
+});
 
   afterAll(async () => {
     // Libera las conexiones utilizadas durante las pruebas.
@@ -331,6 +343,30 @@ it('debe permitir un solo débito cuando dos operaciones concurrentes superan el
   );
 
   expect(debits).toHaveLength(1);
+});
+
+it('debe rechazar una cuenta asociada a un usuario inexistente', async () => {
+  const invalidAccount = Account.create({
+    userId: randomUUID(),
+    accountNumber: randomUUID()
+      .replaceAll('-', '')
+      .slice(0, 20),
+    type: AccountType.SAVINGS,
+    currency: Currency.DOP,
+  });
+
+  await expect(
+    accountRepository.save(invalidAccount),
+  ).rejects.toMatchObject({
+    driverError: {
+      code: '23503',
+    },
+  });
+
+  const persistedAccount =
+    await accountRepository.findById(invalidAccount.id);
+
+  expect(persistedAccount).toBeNull();
 });
 
 });

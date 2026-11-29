@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { createDatabaseOptions } from './database.config.js';
 import { AccountOrmEntity } from '../../../accounts/infrastructure/persistence/entities/account.orm-entity.js';
 import { TransactionOrmEntity } from '../../../ledger/infrastructure/persistence/entities/transaction.orm-entity.js';
+import { UserOrmEntity } from '../../../users/infrastructure/persistence/entities/user.orm-entity.js';
 
 // Obtiene el directorio del módulo actual en ESM.
 const currentDir = dirname(fileURLToPath(import.meta.url));
@@ -40,6 +41,7 @@ export const AppDataSource = new DataSource({
   }),
 
   entities: [
+    UserOrmEntity,
     AccountOrmEntity,
     TransactionOrmEntity,
   ],

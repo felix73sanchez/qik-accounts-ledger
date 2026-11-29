@@ -6,6 +6,7 @@ import { AppService } from './app.service.js';
 import { AccountsModule } from './accounts/accounts.module.js';
 import { LedgerModule } from './ledger/ledger.module.js';
 import { DatabaseModule } from './shared/infrastructure/database/database.module.js';
+import { UsersModule } from './users/users.module.js';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { DatabaseModule } from './shared/infrastructure/database/database.module
     AccountsModule,
     LedgerModule,
     DatabaseModule,
+    UsersModule,
   ],
   controllers: [AppController],
   providers: [AppService],

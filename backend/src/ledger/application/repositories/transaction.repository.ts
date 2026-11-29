@@ -13,5 +13,10 @@ export interface TransactionRepository {
     filter: TransactionFilter,
   ): Promise<PaginatedResult<Transaction>>;
 
+  findByIdempotencyKey(
+  accountId: string,
+  idempotencyKey: string,
+): Promise<Transaction | null>;
+
   append(transaction: Transaction): Promise<void>;
 }

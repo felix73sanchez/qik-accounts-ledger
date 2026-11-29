@@ -28,6 +28,7 @@ export class TransactionMapper {
       description: entity.description,
       reference: entity.reference ?? undefined,
       createdAt: entity.createdAt,
+      idempotencyKey: entity.idempotencyKey,
     });
   }
 
@@ -53,6 +54,7 @@ export class TransactionMapper {
     entity.description = transaction.description;
     entity.reference = transaction.reference;
     entity.createdAt = transaction.createdAt;
+    entity.idempotencyKey = transaction.idempotencyKey;
 
     return entity;
   }

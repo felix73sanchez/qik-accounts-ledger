@@ -19,6 +19,11 @@ import { AccountOrmEntity } from '../../../../accounts/infrastructure/persistenc
   'type',
   'createdAt',
 ])
+@Index(
+  'uq_transactions_account_idempotency',
+  ['accountId', 'idempotencyKey'],
+  { unique: true },
+)
 @Check('chk_transactions_amount', '"amount" > 0')
 @Check(
   'chk_transactions_balance_before',
@@ -96,6 +101,12 @@ export class TransactionOrmEntity {
     nullable: true,
   })
   reference!: string | null;
+
+  @Column({
+  name: 'idempotency_key',
+  type: 'uuid',
+  })
+  idempotencyKey!: string;
 
   @Column({
     name: 'created_at',

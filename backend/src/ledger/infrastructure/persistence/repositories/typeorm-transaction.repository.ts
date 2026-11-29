@@ -63,6 +63,21 @@ export class TypeOrmTransactionRepository
     };
   }
 
+  // Recupera un movimiento previamente registrado con la misma clave.
+async findByIdempotencyKey(
+  accountId: string,
+  idempotencyKey: string,
+): Promise<Transaction | null> {
+  const entity = await this.repository.findOneBy({
+    accountId,
+    idempotencyKey,
+  });
+
+  return entity
+    ? TransactionMapper.toDomain(entity)
+    : null;
+}
+
   // Registra un nuevo movimiento sin modificar los existentes.
   async append(transaction: Transaction): Promise<void> {
     const entity = TransactionMapper.toPersistence(transaction);

@@ -140,3 +140,45 @@ The seed is intended exclusively for development.
 
 Authentication uses Argon2id for password hashing
 and short-lived JWT access tokens.
+
+## GraphQL API
+
+The backend exposes a GraphQL API using NestJS,
+Apollo Server, and the code-first approach.
+
+### Endpoint
+
+http://localhost:3000/graphql
+
+GraphiQL is available in the development environment.
+
+### Health Check
+
+Execute the following GraphQL query:
+
+    query {
+      health
+    }
+
+Expected response:
+
+    {
+      "data": {
+        "health": "OK"
+      }
+    }
+
+### Monetary Amounts
+
+Monetary values are represented internally using
+bigint and minor currency units.
+
+The GraphQL API represents monetary amounts as
+strings to preserve integer precision.
+
+For example, "140000" DOP represents RD$1,400.00.
+
+### End-to-End Tests
+
+    cd backend
+    npm run test:e2e

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+
 import {
   TypeOrmModule,
   getRepositoryToken,
@@ -12,8 +13,10 @@ import {
 } from './domain/repositories/account.repository.js';
 
 import { AccountOrmEntity } from './infrastructure/persistence/entities/account.orm-entity.js';
-
 import { TypeOrmAccountRepository } from './infrastructure/persistence/repositories/typeorm-account.repository.js';
+import { CreateAccountUseCase } from './application/use-cases/create-account.use-case.js';
+import { ListAccountsUseCase } from './application/use-cases/list-accounts.use-case.js';
+import { GetAccountUseCase } from './application/use-cases/get-account.use-case.js';
 
 @Module({
   imports: [
@@ -34,10 +37,17 @@ import { TypeOrmAccountRepository } from './infrastructure/persistence/repositor
         return new TypeOrmAccountRepository(repository);
       },
     },
+
+    CreateAccountUseCase,
+    ListAccountsUseCase,
+    GetAccountUseCase,
   ],
 
   exports: [
     ACCOUNT_REPOSITORY,
+    CreateAccountUseCase,
+    ListAccountsUseCase,
+    GetAccountUseCase,
   ],
 })
 export class AccountsModule {}

@@ -12,6 +12,7 @@ import { TOKEN_SERVICE } from './application/ports/token-service.port.js';
 import { LoginUseCase } from './application/use-cases/login.use-case.js';
 import { Argon2PasswordHasher } from './infrastructure/security/argon2-password-hasher.js';
 import { JwtTokenService } from './infrastructure/security/jwt-token.service.js';
+import { GraphqlAuthGuard } from './presentation/graphql/graphql-auth.guard.js';
 
 @Module({
   imports: [
@@ -80,11 +81,13 @@ import { JwtTokenService } from './infrastructure/security/jwt-token.service.js'
     },
 
     LoginUseCase,
+    GraphqlAuthGuard,
   ],
 
   exports: [
     TOKEN_SERVICE,
     LoginUseCase,
+    GraphqlAuthGuard,
   ],
 })
 export class AuthModule {}

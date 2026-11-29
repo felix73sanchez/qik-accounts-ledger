@@ -188,3 +188,10 @@ or cache readiness.
 
     cd backend
     npm run test:e2e
+
+### Protecting GraphQL Resolvers
+
+Import `AuthModule` into the module that declares the resolver. Apply
+`@UseGuards(GraphqlAuthGuard)` to require an `Authorization: Bearer <token>` header,
+then use `@CurrentUser()` to read the verified user identity. The existing
+`health` query remains public.

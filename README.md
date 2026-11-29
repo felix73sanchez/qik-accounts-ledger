@@ -182,7 +182,10 @@ For example, "140000" DOP represents RD$1,400.00.
 
 ### End-to-End Tests
 
-The GraphQL E2E suite exercises `/graphql` through Supertest without PostgreSQL.
+The GraphQL E2E suites use Supertest. The full application suite requires
+local PostgreSQL and runs migrations only in `qik_ledger_test`. Other suites
+exercise the transport without a database. Fixtures are independently created
+and removed for each full-application test.
 The `health` query confirms that GraphQL responds; it does not check database
 or cache readiness.
 

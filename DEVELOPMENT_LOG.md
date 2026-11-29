@@ -82,3 +82,10 @@ Target: finish and verify Lessons 29–40, preserving existing financial guarant
 - Extracted shared app configuration so validation and HTTP setup can be reused in E2E.
 - Verified: 290 unit, 32 integration, 29 E2E, lint, build and typecheck. The production HTTP E2E verifies Swagger UI and raw documents are unavailable.
 - Commit: `docs(api): configure Swagger and document GraphQL operations`.
+
+## Lesson 39 — Full backend E2E
+
+- Reused application bootstrap configuration in the PostgreSQL-backed Supertest suite. Added independent Argon2id fixtures, real login and Bearer checks, concurrent debit contention, sequential retries and invalid amounts.
+- The suite hard-selects local qik_ledger_test, applies its existing migrations, cleans only generated fixture records in FK order, and closes the application.
+- Verified: 290 unit, 32 integration, 33 E2E, lint, build, and test typecheck.
+- Commit: `test(e2e): verify complete authenticated financial workflows`.

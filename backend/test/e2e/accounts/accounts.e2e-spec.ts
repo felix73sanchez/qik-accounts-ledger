@@ -1,6 +1,16 @@
 import { randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
-import { ValidationPipe, type INestApplication } from '@nestjs/common';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from '@jest/globals';
+import type { INestApplication } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { DataSource, In } from 'typeorm';
@@ -8,6 +18,8 @@ import { DataSource, In } from 'typeorm';
 import { AccountStatus } from '../../../src/accounts/domain/enums/account-status.enum.js';
 import { AccountType } from '../../../src/accounts/domain/enums/account-type.enum.js';
 import { Currency } from '../../../src/shared/domain/enums/currency.enum.js';
+import { configureApplication } from '../../../src/configure-application.js';
+import { Argon2PasswordHasher } from '../../../src/auth/infrastructure/security/argon2-password-hasher.js';
 import { AppModule } from '../../../src/app.module.js';
 import { TransactionOrmEntity } from '../../../src/ledger/infrastructure/persistence/entities/transaction.orm-entity.js';
 import { AccountOrmEntity } from '../../../src/accounts/infrastructure/persistence/entities/account.orm-entity.js';
@@ -18,9 +30,11 @@ import {
 import { UserOrmEntity } from '../../../src/users/infrastructure/persistence/entities/user.orm-entity.js';
 import { createTestDataSource } from '../../integration/setup/test-data-source.js';
 
-describe('Cuentas GraphQL con PostgreSQL', () => {
-  const owner = randomUUID();
-  const other = randomUUID();
+describe('Flujos financieros GraphQL con PostgreSQL', () => {
+  let owner: string;
+  let other: string;
+  const fixturePassword = 'Password of an isolated test fixture!';
+  let passwordHash: string;
   let app: INestApplication;
   let dataSource: DataSource | undefined;
   let ownerToken: string;
@@ -48,24 +62,25 @@ describe('Cuentas GraphQL con PostgreSQL', () => {
       imports: [AppModule],
     }).compile();
     app = module.createNestApplication();
-    app.useGlobalPipes(
-      new ValidationPipe({
-        transform: true,
-        whitelist: true,
-        forbidNonWhitelisted: true,
-      }),
-    );
+    configureApplication(app, app.get(ConfigService));
     await app.init();
 
     dataSource = app.get<DataSource>(DataSource);
     if (dataSource.options.database !== 'qik_ledger_test') {
       throw new Error('La suite requiere la base de datos qik_ledger_test');
     }
-    await dataSource.getRepository(UserOrmEntity).insert(
+    passwordHash = await new Argon2PasswordHasher().hash(fixturePassword);
+  });
+
+  beforeEach(async () => {
+    const fixtures = app.get<DataSource>(DataSource);
+    owner = randomUUID();
+    other = randomUUID();
+    await fixtures.getRepository(UserOrmEntity).insert(
       [owner, other].map((id) => ({
         id,
         email: `${id}@example.com`,
-        passwordHash: 'fixture-no-login',
+        passwordHash,
         createdAt: new Date(),
       })),
     );
@@ -76,23 +91,26 @@ describe('Cuentas GraphQL con PostgreSQL', () => {
     ]);
   });
 
+  afterEach(async () => {
+    if (owner && other && dataSource?.options.database === 'qik_ledger_test') {
+      const accounts = dataSource.getRepository(AccountOrmEntity);
+      const fixtures = await accounts.findBy({ userId: In([owner, other]) });
+      if (fixtures.length) {
+        await dataSource
+          .getRepository(TransactionOrmEntity)
+          .delete({ accountId: In(fixtures.map(({ id }) => id)) });
+        await accounts.delete({ userId: In([owner, other]) });
+      }
+      await dataSource
+        .getRepository(UserOrmEntity)
+        .delete({ id: In([owner, other]) });
+    }
+  });
+
   afterAll(async () => {
     try {
-      if (dataSource?.options.database === 'qik_ledger_test') {
-        const accounts = dataSource.getRepository(AccountOrmEntity);
-        const fixtures = await accounts.findBy({ userId: In([owner, other]) });
-        if (fixtures.length) {
-          await dataSource
-            .getRepository(TransactionOrmEntity)
-            .delete({ accountId: In(fixtures.map(({ id }) => id)) });
-          await accounts.delete({ userId: In([owner, other]) });
-        }
-        await dataSource
-          .getRepository(UserOrmEntity)
-          .delete({ id: In([owner, other]) });
-      }
-    } finally {
       await app?.close();
+    } finally {
       for (const [key, value] of Object.entries(savedEnv)) {
         if (value === undefined) delete process.env[key];
         else process.env[key] = value;
@@ -366,6 +384,106 @@ describe('Cuentas GraphQL con PostgreSQL', () => {
             balance: max,
             totalCredits: '18446744073709551614',
             totalDebits: max,
+          },
+        },
+      });
+  });
+
+  it('autentica un usuario persistido y rechaza credenciales incorrectas', async () => {
+    const login =
+      'mutation ($input: LoginInput!) { login(input: $input) { accessToken tokenType } }';
+    const email = `${owner}@example.com`;
+    const result = await graphql(login, undefined, {
+      input: { email, password: fixturePassword },
+    }).expect(200);
+    expect(result.body).toEqual({
+      data: { login: { accessToken: expect.any(String), tokenType: 'Bearer' } },
+    });
+    await graphql('{ accounts { id } }', result.body.data.login.accessToken)
+      .expect(200)
+      .expect({ data: { accounts: [] } });
+    const invalid = await graphql(login, undefined, {
+      input: { email, password: 'wrong-password' },
+    }).expect(200);
+    const missing = await graphql(login, undefined, {
+      input: { email: 'missing@example.com', password: 'wrong-password' },
+    }).expect(200);
+    expect(invalid.body).toMatchObject({
+      data: null,
+      errors: [{ extensions: { code: 'UNAUTHENTICATED' } }],
+    });
+    expect(missing.body).toEqual(invalid.body);
+  });
+
+  it('rechaza tokens inválidos y expirados en la aplicación real', async () => {
+    const jwt = app.get(JwtService);
+    const expired = await jwt.signAsync({ sub: owner }, { expiresIn: -1 });
+    for (const token of ['not-a-token', expired]) {
+      const { body } = await graphql('{ accounts { id } }', token).expect(200);
+      expect(body).toMatchObject({
+        data: null,
+        errors: [{ extensions: { code: 'UNAUTHENTICATED' } }],
+      });
+    }
+  });
+
+  it('evita dos débitos simultáneos sobre los mismos fondos', async () => {
+    const id = await newLedgerAccount();
+    const deposit = await register(id, 'CREDIT', '10').expect(200);
+    expect(deposit.body.data?.registerTransaction.balanceAfter).toBe('10');
+    const responses = await Promise.all([
+      register(id, 'DEBIT', '8').expect(200),
+      register(id, 'DEBIT', '8').expect(200),
+    ]);
+    expect(
+      responses.filter(
+        ({ body }) => body.data?.registerTransaction?.balanceAfter === '2',
+      ),
+    ).toHaveLength(1);
+    expect(
+      responses.filter(
+        ({ body }) =>
+          body.errors?.[0]?.extensions?.code === 'INSUFFICIENT_FUNDS',
+      ),
+    ).toHaveLength(1);
+    await graphql(summaryQuery, ownerToken, { id })
+      .expect(200)
+      .expect({
+        data: {
+          balanceSummary: {
+            balance: '2',
+            totalCredits: '10',
+            totalDebits: '8',
+          },
+        },
+      });
+    expect(
+      await app
+        .get<DataSource>(DataSource)
+        .getRepository(TransactionOrmEntity)
+        .countBy({ accountId: id }),
+    ).toBe(2);
+  });
+
+  it('devuelve el mismo movimiento en reintentos secuenciales y rechaza importes inválidos', async () => {
+    const id = await newLedgerAccount();
+    const key = randomUUID();
+    const first = await register(id, 'CREDIT', '12', key).expect(200);
+    expect(first.body.data?.registerTransaction.balanceAfter).toBe('12');
+    await register(id, 'CREDIT', '12', key).expect(200).expect(first.body);
+    const invalid = await register(id, 'CREDIT', '1e3').expect(200);
+    expect(invalid.body).toMatchObject({
+      data: null,
+      errors: [{ extensions: { code: 'BAD_USER_INPUT' } }],
+    });
+    await graphql(summaryQuery, ownerToken, { id })
+      .expect(200)
+      .expect({
+        data: {
+          balanceSummary: {
+            balance: '12',
+            totalCredits: '12',
+            totalDebits: '0',
           },
         },
       });

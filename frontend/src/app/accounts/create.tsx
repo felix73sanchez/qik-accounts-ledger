@@ -13,8 +13,8 @@ import { spacing } from '@/shared/theme';
 import type { Currency } from '@/shared/types/currency.js';
 
 const accountTypes = [
-  { value: 'SAVINGS', label: 'Savings' },
-  { value: 'CHECKING', label: 'Checking' },
+  { value: 'SAVINGS', label: 'Ahorros' },
+  { value: 'CHECKING', label: 'Corriente' },
 ] as const;
 const currencies = ['DOP', 'USD'] as const;
 
@@ -51,7 +51,7 @@ function CreateAccountForm() {
 
   return (
     <AppCard style={styles.content}>
-      <AppText variant="subtitle">Account type</AppText>
+      <AppText variant="subtitle">Tipo de cuenta</AppText>
       <View style={styles.options}>
         {accountTypes.map(({ value, label }) => (
           <AppButton key={value} title={label} variant={type === value ? 'primary' : 'outline'}
@@ -59,7 +59,7 @@ function CreateAccountForm() {
             onPress={() => setType(value)} />
         ))}
       </View>
-      <AppText variant="subtitle">Currency</AppText>
+      <AppText variant="subtitle">Moneda</AppText>
       <View style={styles.options}>
         {currencies.map((value) => (
           <AppButton key={value} title={value} variant={currency === value ? 'primary' : 'outline'}
@@ -69,10 +69,10 @@ function CreateAccountForm() {
       </View>
       {failed && (
         <AppText accessibilityLiveRegion="polite" color="danger">
-          Could not confirm account creation. Check your accounts before trying again.
+          No se pudo confirmar la creación. Revisa tus cuentas antes de volver a intentar.
         </AppText>
       )}
-      <AppButton title="Create account" loading={loading} onPress={submit} />
+      <AppButton title="Crear cuenta" loading={loading} onPress={submit} />
     </AppCard>
   );
 }
@@ -84,17 +84,17 @@ export default function CreateAccountScreen() {
     <Screen>
       <View style={styles.content}>
         <Link href="/accounts" dismissTo asChild>
-          <AppButton title="Back to accounts" variant="outline" />
+          <AppButton title="Volver a cuentas" variant="outline" />
         </Link>
-        <AppText accessibilityRole="header" variant="heading">Create account</AppText>
+        <AppText accessibilityRole="header" variant="heading">Crear cuenta</AppText>
         {session && !session.ready ? (
-          <AppText>Restoring session…</AppText>
+          <AppText>Restaurando sesión…</AppText>
         ) : session?.signedIn ? (
           <CreateAccountForm />
         ) : (
           <>
-            <AppText>Sign in to create an account.</AppText>
-            <Link href="/sign-in" asChild><AppButton title="Open session" /></Link>
+            <AppText>Inicia sesión para crear una cuenta.</AppText>
+            <Link href="/sign-in" asChild><AppButton title="Iniciar sesión" /></Link>
           </>
         )}
       </View>

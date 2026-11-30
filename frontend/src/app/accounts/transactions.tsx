@@ -13,9 +13,9 @@ import { Screen } from '@/shared/components/screen';
 import { colors, radius, spacing } from '@/shared/theme';
 
 const types = [
-  { value: 'ALL', label: 'All' },
-  { value: 'CREDIT', label: 'Credits' },
-  { value: 'DEBIT', label: 'Debits' },
+  { value: 'ALL', label: 'Todos' },
+  { value: 'CREDIT', label: 'Créditos' },
+  { value: 'DEBIT', label: 'Débitos' },
 ] as const;
 
 function TransactionHistory({ accountId }: { accountId: string }) {
@@ -42,49 +42,49 @@ function TransactionHistory({ accountId }: { accountId: string }) {
   return (
     <>
       <AppCard style={styles.content}>
-        <AppText variant="title">Filters</AppText>
+        <AppText variant="title">Filtros</AppText>
         <View style={styles.row}>
           {types.map(({ value, label }) => (
             <AppButton key={value} title={label} variant={type === value ? 'primary' : 'outline'}
               accessibilityState={{ selected: type === value }} onPress={() => setType(value)} />
           ))}
         </View>
-        <AppText>Dates in UTC (YYYY-MM-DD)</AppText>
-        <TextInput accessibilityLabel="From date" placeholder="From date (optional)"
+        <AppText>Fechas en UTC (AAAA-MM-DD)</AppText>
+        <TextInput accessibilityLabel="Fecha de inicio" placeholder="Desde (opcional)"
           placeholderTextColor={colors.textSecondary} value={from} onChangeText={setFrom}
           autoCorrect={false} maxLength={10} style={styles.input} />
-        <TextInput accessibilityLabel="To date" placeholder="To date (optional)"
+        <TextInput accessibilityLabel="Fecha de fin" placeholder="Hasta (opcional)"
           placeholderTextColor={colors.textSecondary} value={to} onChangeText={setTo}
           autoCorrect={false} maxLength={10} style={styles.input} />
         {badDates && <AppText accessibilityLiveRegion="polite" color="danger">
-          Enter valid dates with the start on or before the end.
+          Ingresa fechas válidas. La fecha de inicio no puede ser posterior a la de fin.
         </AppText>}
-        <AppButton title="Apply filters" onPress={applyFilters} />
+        <AppButton title="Aplicar filtros" onPress={applyFilters} />
       </AppCard>
       {loading ? (
-        <AppText accessibilityLiveRegion="polite">Loading transactions…</AppText>
+        <AppText accessibilityLiveRegion="polite">Cargando movimientos…</AppText>
       ) : error || !result ? (
         <>
-          <AppText accessibilityLiveRegion="polite" color="danger">Could not load transactions.</AppText>
-          <AppButton title="Try again" onPress={() => { void refetch().catch(() => undefined); }} />
+          <AppText accessibilityLiveRegion="polite" color="danger">No se pudieron cargar los movimientos.</AppText>
+          <AppButton title="Reintentar" onPress={() => { void refetch().catch(() => undefined); }} />
         </>
       ) : result.items.length === 0 ? (
-        <AppText>No matching transactions.</AppText>
+        <AppText>No hay movimientos que coincidan con los filtros.</AppText>
       ) : (
         <>
           {result.items.map((item) => (
             <AppCard key={item.id} style={styles.content}>
-              <AppText variant="title">{item.type === 'CREDIT' ? 'Credit' : 'Debit'}</AppText>
+              <AppText variant="title">{item.type === 'CREDIT' ? 'Crédito' : 'Débito'}</AppText>
               <MoneyText amount={item.amount} currency={item.currency} variant="subtitle" />
               <AppText>{item.description}</AppText>
               <AppText color="textSecondary">{item.createdAt.slice(0, 19).replace('T', ' ')} UTC</AppText>
             </AppCard>
           ))}
-          <AppText>Page {result.page} of {result.totalPages} · {result.total} transactions</AppText>
+          <AppText>Página {result.page} de {result.totalPages} · {result.total} movimientos</AppText>
           <View style={styles.row}>
-            <AppButton title="Previous" variant="outline" disabled={result.page <= 1}
+            <AppButton title="Anterior" variant="outline" disabled={result.page <= 1}
               onPress={() => setSelection({ ...selection, page: result.page - 1 })} />
-            <AppButton title="Next" variant="outline" disabled={result.page >= result.totalPages}
+            <AppButton title="Siguiente" variant="outline" disabled={result.page >= result.totalPages}
               onPress={() => setSelection({ ...selection, page: result.page + 1 })} />
           </View>
         </>
@@ -103,20 +103,20 @@ export default function TransactionsScreen() {
       <View style={styles.content}>
         <Link href={accountId ? { pathname: '/accounts/[id]', params: { id: accountId } } : '/accounts'}
           dismissTo asChild>
-          <AppButton title={accountId ? 'Back to account' : 'Back to accounts'} variant="outline" />
+          <AppButton title={accountId ? 'Volver a la cuenta' : 'Volver a cuentas'} variant="outline" />
         </Link>
-        <AppText accessibilityRole="header" variant="heading">Transactions</AppText>
+        <AppText accessibilityRole="header" variant="heading">Movimientos</AppText>
         {session && !session.ready ? (
-          <AppText>Restoring session…</AppText>
+          <AppText>Restaurando sesión…</AppText>
         ) : !session?.signedIn ? (
           <>
-            <AppText>Sign in to view transactions.</AppText>
-            <Link href="/sign-in" asChild><AppButton title="Open session" /></Link>
+            <AppText>Inicia sesión para ver los movimientos.</AppText>
+            <Link href="/sign-in" asChild><AppButton title="Iniciar sesión" /></Link>
           </>
         ) : accountId ? (
           <TransactionHistory key={accountId} accountId={accountId} />
         ) : (
-          <AppText color="danger">Invalid account link.</AppText>
+          <AppText color="danger">El enlace de la cuenta no es válido.</AppText>
         )}
       </View>
     </Screen>

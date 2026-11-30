@@ -9,7 +9,7 @@ interface SessionControls {
   signedIn: boolean;
   busy: boolean;
   error: string | null;
-  signIn(input: LoginInput): Promise<void>;
+  signIn(input: LoginInput): Promise<boolean>;
   signOut(): Promise<void>;
 }
 
@@ -31,13 +31,13 @@ export function SessionProvider({ uri, children }: { uri: string; children: Reac
     let active = true;
     void deviceSession.restore().then(
       (stored) => { if (active) setToken(stored); },
-      () => { if (active) setError('Could not restore your session.'); },
+      () => { if (active) setError('No se pudo restaurar la sesión.'); },
     ).finally(() => { if (active) setReady(true); });
     return () => { active = false; };
   }, []);
 
   async function signIn(input: LoginInput) {
-    if (!ready || token || pending.current) return;
+    if (!ready || token || pending.current) return false;
     pending.current = true;
     setBusy(true);
     setError(null);
@@ -47,10 +47,17 @@ export function SessionProvider({ uri, children }: { uri: string; children: Reac
       if (!session?.accessToken || session.tokenType.toLowerCase() !== 'bearer') {
         throw new Error('Respuesta de autenticación inesperada.');
       }
-      await deviceSession.save(session.accessToken);
+      try {
+        await deviceSession.save(session.accessToken);
+      } catch {
+        setError('No se pudo guardar la sesión en este dispositivo.');
+        return false;
+      }
       setToken(session.accessToken);
+      return true;
     } catch {
-      setError('Could not sign in. Check your credentials and connection.');
+      setError('No se pudo iniciar sesión. Revisa tus credenciales y tu conexión.');
+      return false;
     } finally {
       pending.current = false;
       setBusy(false);
@@ -66,7 +73,7 @@ export function SessionProvider({ uri, children }: { uri: string; children: Reac
       await deviceSession.clear();
       setToken(null);
     } catch {
-      setError('Could not remove your session. Try signing out again.');
+      setError('No se pudo cerrar la sesión. Inténtalo de nuevo.');
     } finally {
       pending.current = false;
       setBusy(false);

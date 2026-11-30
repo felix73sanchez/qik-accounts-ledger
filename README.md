@@ -37,8 +37,8 @@ Abre **http://localhost:8081**. No necesitas una cuenta de Expo.
 
 ## Qué probar
 
-1. Abre **Open session** e inicia sesión con `DEMO_USER_EMAIL` y `DEMO_USER_PASSWORD` del `.env` de la raíz. El script crea ese archivo si no existe. Estas credenciales no son las de Expo.
+1. Abre **Iniciar sesión** e inicia sesión con `DEMO_USER_EMAIL` y `DEMO_USER_PASSWORD` del `.env` de la raíz. El script crea ese archivo si no existe. Estas credenciales no son las de Expo.
 2. Crea una cuenta DOP, registra un crédito de **100.00** y un débito de **25.00**. El saldo debe ser **75.00**.
-3. En **View transactions**, filtra por **Debits**. Si intentas debitar más de **75.00**, el saldo debe quedar igual.
+3. En **Ver movimientos**, filtra por **Débitos**. Si intentas debitar más de **75.00**, el saldo debe quedar igual.
 
 Detén la demo con `Ctrl+C` antes de cambiar de modo. Para ver la configuración, las pruebas y los detalles de la API, consulta la [guía de la demo](docs/demo.md).

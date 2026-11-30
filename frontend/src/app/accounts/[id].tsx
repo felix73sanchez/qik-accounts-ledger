@@ -3,6 +3,7 @@ import { Link, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { accountDetailsQuery } from '@/features/accounts/accounts-query';
+import { accountStatusLabel, accountTypeLabel } from '@/features/accounts/account-labels';
 import { useSession } from '@/features/auth/session-provider';
 import { balanceSummaryQuery } from '@/features/ledger/balance-summary';
 import { MovementForm } from '@/features/ledger/movement-form';
@@ -24,12 +25,12 @@ function AccountDetails({ id }: { id: string }) {
     fetchPolicy: 'network-only',
   } : skipToken);
 
-  if (loading && !data?.account) return <AppText accessibilityLiveRegion="polite">Loading account…</AppText>;
+  if (loading && !data?.account) return <AppText accessibilityLiveRegion="polite">Cargando cuenta…</AppText>;
   if (!data?.account) {
     return (
       <View style={styles.content}>
-        <AppText accessibilityLiveRegion="polite" color="danger">Could not load this account.</AppText>
-        <AppButton title="Try again" onPress={() => { void refetch().catch(() => undefined); }} />
+        <AppText accessibilityLiveRegion="polite" color="danger">No se pudo cargar esta cuenta.</AppText>
+        <AppButton title="Reintentar" onPress={() => { void refetch().catch(() => undefined); }} />
       </View>
     );
   }
@@ -37,9 +38,9 @@ function AccountDetails({ id }: { id: string }) {
   const { account } = data;
   const totals = summary.data?.balanceSummary;
   const amounts = totals ? [
-    ['Current balance', totals.balance],
-    ['Total credits', totals.totalCredits],
-    ['Total debits', totals.totalDebits],
+    ['Saldo actual', totals.balance],
+    ['Total de créditos', totals.totalCredits],
+    ['Total de débitos', totals.totalDebits],
   ] as const : [];
 
   async function refreshBalance() {
@@ -49,24 +50,24 @@ function AccountDetails({ id }: { id: string }) {
   return (
     <>
       <AppCard style={styles.content}>
-        <AppText variant="title">Account {account.accountNumber}</AppText>
-        <AppText color="textSecondary">{account.type} · {account.status}</AppText>
-        <AppText>Currency: {account.currency}</AppText>
-        <AppText>Opened: {account.createdAt.slice(0, 10)}</AppText>
+        <AppText variant="title">Cuenta {account.accountNumber}</AppText>
+        <AppText color="textSecondary">{accountTypeLabel(account.type)} · {accountStatusLabel(account.status)}</AppText>
+        <AppText>Moneda: {account.currency}</AppText>
+        <AppText>Apertura: {account.createdAt.slice(0, 10)}</AppText>
         <Link href={{ pathname: '/accounts/transactions', params: { accountId: account.id } }} asChild>
-          <AppButton title="View transactions" variant="outline" />
+          <AppButton title="Ver movimientos" variant="outline" />
         </Link>
-        {error && <AppText color="danger">Account details could not be refreshed.</AppText>}
+        {error && <AppText color="danger">No se pudo actualizar el detalle de la cuenta.</AppText>}
       </AppCard>
       <AppCard style={styles.content}>
-        <AppText accessibilityRole="header" variant="title">Financial summary</AppText>
+        <AppText accessibilityRole="header" variant="title">Resumen financiero</AppText>
         {summary.loading && !totals && (
-          <AppText accessibilityLiveRegion="polite">Loading financial summary…</AppText>
+          <AppText accessibilityLiveRegion="polite">Cargando resumen financiero…</AppText>
         )}
         {summary.error && (
           <>
-            <AppText accessibilityLiveRegion="polite" color="danger">Could not refresh the financial summary.</AppText>
-            <AppButton title="Retry summary" variant="outline"
+            <AppText accessibilityLiveRegion="polite" color="danger">No se pudo actualizar el resumen financiero.</AppText>
+            <AppButton title="Reintentar" variant="outline"
               onPress={() => { void summary.refetch().catch(() => undefined); }} />
           </>
         )}
@@ -77,7 +78,7 @@ function AccountDetails({ id }: { id: string }) {
           </View>
         )) : (
           <View>
-            <AppText color="textSecondary">Account balance from details</AppText>
+            <AppText color="textSecondary">Último saldo consultado</AppText>
             <MoneyText amount={account.balance} currency={account.currency} variant="heading" />
           </View>
         )}
@@ -97,22 +98,22 @@ export default function AccountDetailsScreen() {
     <Screen>
       <View style={styles.content}>
         <Link href="/accounts" dismissTo asChild>
-          <AppButton title="Back to accounts" variant="outline" />
+          <AppButton title="Volver a cuentas" variant="outline" />
         </Link>
-        <AppText accessibilityRole="header" variant="heading">Account details</AppText>
+        <AppText accessibilityRole="header" variant="heading">Detalle de la cuenta</AppText>
         {session && !session.ready ? (
-          <AppText>Restoring session…</AppText>
+          <AppText>Restaurando sesión…</AppText>
         ) : !session?.signedIn ? (
           <>
-            <AppText>Sign in to view account details.</AppText>
+            <AppText>Inicia sesión para ver el detalle.</AppText>
             <Link href="/sign-in" asChild>
-              <AppButton title="Open session" />
+              <AppButton title="Iniciar sesión" />
             </Link>
           </>
         ) : typeof id === 'string' && id.length > 0 ? (
           <AccountDetails key={id} id={id} />
         ) : (
-          <AppText color="danger">Invalid account link.</AppText>
+          <AppText color="danger">El enlace de la cuenta no es válido.</AppText>
         )}
       </View>
     </Screen>

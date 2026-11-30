@@ -50,13 +50,13 @@ const document: TypedDocumentNode<MovementData, { input: MovementAttempt }> = gq
 export const registerMovement = { mutation: document, fetchPolicy: 'no-cache' } as const;
 
 const definiteRejection: Record<string, string> = {
-  INSUFFICIENT_FUNDS: 'Insufficient funds.',
-  INVALID_TRANSACTION_AMOUNT: 'The amount is not valid.',
-  INVALID_ACCOUNT_STATUS: 'This account cannot accept movements.',
-  ACCOUNT_NOT_FOUND: 'This account is not available.',
-  CURRENCY_MISMATCH: 'The currency does not match this account.',
-  UNAUTHENTICATED: 'Your session expired. Sign in again.',
-  BAD_USER_INPUT: 'Check the amount and description.',
+  INSUFFICIENT_FUNDS: 'Fondos insuficientes.',
+  INVALID_TRANSACTION_AMOUNT: 'El importe no es válido.',
+  INVALID_ACCOUNT_STATUS: 'Esta cuenta no admite movimientos.',
+  ACCOUNT_NOT_FOUND: 'Esta cuenta no está disponible.',
+  CURRENCY_MISMATCH: 'La moneda no coincide con la de la cuenta.',
+  UNAUTHENTICATED: 'La sesión expiró. Vuelve a iniciar sesión.',
+  BAD_USER_INPUT: 'Revisa el importe y la descripción.',
 };
 
 export function startingRejection(error: unknown): string | undefined {

@@ -14,8 +14,8 @@ import { colors, radius, spacing } from '@/shared/theme';
 import type { Currency } from '@/shared/types/currency.js';
 
 const types = [
-  { value: 'CREDIT', title: 'Credit' },
-  { value: 'DEBIT', title: 'Debit' },
+  { value: 'CREDIT', title: 'Crédito' },
+  { value: 'DEBIT', title: 'Débito' },
 ] as const;
 
 export function MovementForm({ accountId, currency, refreshBalance }: {
@@ -41,11 +41,11 @@ export function MovementForm({ accountId, currency, refreshBalance }: {
     try {
       input = attempt ?? createMovementAttempt({ accountId, currency, type, amount, description }, uuid.v4);
     } catch {
-      setError('Could not generate a secure transaction identifier. Use localhost or HTTPS on web.');
+      setError('No se pudo generar el identificador. En web, usa localhost o HTTPS.');
       return;
     }
     if (!input) {
-      setError('Enter a positive amount (up to two decimal places) and a description.');
+      setError('Ingresa un importe positivo de hasta dos decimales y una descripción.');
       return;
     }
 
@@ -67,7 +67,7 @@ export function MovementForm({ accountId, currency, refreshBalance }: {
     } catch (failure) {
       const rejected = attempt ? undefined : startingRejection(failure);
       if (rejected) setAttempt(null);
-      setError(rejected ?? 'Outcome not confirmed. Retry this same movement before leaving this screen.');
+      setError(rejected ?? 'No se pudo confirmar el resultado. Reintenta el mismo movimiento antes de salir.');
     } finally {
       setBusy(false);
       pending.current = false;
@@ -76,7 +76,7 @@ export function MovementForm({ accountId, currency, refreshBalance }: {
 
   return (
     <AppCard style={styles.content}>
-      <AppText variant="title">Credit or debit</AppText>
+      <AppText variant="title">Registrar un movimiento</AppText>
       <View style={styles.options}>
         {types.map(({ value, title }) => (
           <AppButton key={value} title={title} variant={type === value ? 'primary' : 'outline'}
@@ -84,15 +84,15 @@ export function MovementForm({ accountId, currency, refreshBalance }: {
             onPress={() => setType(value)} />
         ))}
       </View>
-      <AppText>Amount ({currency})</AppText>
+      <AppText>Importe ({currency})</AppText>
       <TextInput
-        accessibilityLabel="Amount" keyboardType="decimal-pad" placeholder="0.00"
+        accessibilityLabel="Importe" keyboardType="decimal-pad" placeholder="0.00"
         placeholderTextColor={colors.textSecondary} value={amount} onChangeText={setAmount}
         editable={!locked} maxLength={20} style={styles.input}
       />
-      <AppText>Description</AppText>
+      <AppText>Descripción</AppText>
       <TextInput
-        accessibilityLabel="Description" placeholder="Movement description"
+        accessibilityLabel="Descripción" placeholder="Descripción del movimiento"
         placeholderTextColor={colors.textSecondary} value={description} onChangeText={setDescription}
         editable={!locked} maxLength={255} style={styles.input}
       />
@@ -100,13 +100,13 @@ export function MovementForm({ accountId, currency, refreshBalance }: {
       {result && (
         <View>
           <AppText accessibilityLiveRegion="polite" color="success">
-            Movement confirmed. Balance after this movement:
+            Movimiento confirmado. Saldo después de este movimiento:
           </AppText>
           <MoneyText amount={result.balanceAfter} currency={currency} />
-          {!result.refreshed && <AppText>Could not refresh the current balance.</AppText>}
+          {!result.refreshed && <AppText>No se pudo actualizar el saldo actual.</AppText>}
         </View>
       )}
-      <AppButton title={attempt ? 'Retry same movement' : 'Register movement'}
+      <AppButton title={attempt ? 'Reintentar el mismo movimiento' : 'Registrar movimiento'}
         loading={busy} onPress={submit} />
     </AppCard>
   );

@@ -22,3 +22,21 @@ npm run lint
 
 Routes live in `src/app`; reusable UI and design tokens live in `src/shared`.
 The root layout renders the current route without introducing tabs before more screens exist.
+
+## Connect to the GraphQL backend
+
+Start the backend as described in the [project README](../README.md). For web or the iOS simulator, start Expo with:
+
+```sh
+EXPO_PUBLIC_GRAPHQL_URL=http://localhost:3000/graphql npm run web
+```
+
+For the Android emulator, use `http://10.0.2.2:3000/graphql` and `npm run android`. On a device, replace the host with a backend address reachable from that device. The URL is public app configuration; never put credentials in an `EXPO_PUBLIC_` variable.
+
+For web, add the exact Expo origin shown in the terminal (for example, `http://localhost:8081`) to the backend's `CORS_ALLOWED_ORIGINS` and restart the backend. The home screen reports **Backend connected** when the anonymous GraphQL `health` query returns `OK`.
+
+Run the frontend tests with Node.js 22.18+:
+
+```sh
+node --test test/*.test.mjs
+```

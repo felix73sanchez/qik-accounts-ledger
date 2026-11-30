@@ -2,6 +2,7 @@ import { useQuery } from '@apollo/client/react';
 
 import { graphqlEndpoint } from '@/core/config/graphql';
 import { healthQuery } from '@/core/graphql/client';
+import { SignInPanel } from '@/features/auth/sign-in-panel';
 import { AppCard } from '@/shared/components/app-card';
 import { AppText } from '@/shared/components/app-text';
 import { Screen } from '@/shared/components/screen';
@@ -9,6 +10,7 @@ import { Screen } from '@/shared/components/screen';
 function BackendHealth() {
   const { loading, error, data } = useQuery(healthQuery.query, {
     fetchPolicy: healthQuery.fetchPolicy,
+    context: healthQuery.context,
   });
 
   const status = loading
@@ -33,6 +35,7 @@ export default function HomeScreen() {
         ) : (
           <AppText color="textSecondary">Backend URL not configured</AppText>
         )}
+        <SignInPanel />
       </AppCard>
     </Screen>
   );

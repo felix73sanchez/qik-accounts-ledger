@@ -40,3 +40,7 @@ Run the frontend tests with Node.js 22.18+:
 ```sh
 node --test test/*.test.mjs
 ```
+
+## Sign in and sign out
+
+With the backend connected, sign in using a seeded backend account. Android and iOS restore the session from Expo SecureStore after restarting. Web keeps the token in memory only, so refreshing signs you out. Sign-out removes the local token; it does not revoke an already issued JWT on the backend. Use an HTTPS GraphQL URL outside local development.

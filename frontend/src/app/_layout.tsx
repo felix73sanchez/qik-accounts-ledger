@@ -1,19 +1,14 @@
-import { ApolloProvider } from '@apollo/client/react';
 import { Slot } from 'expo-router';
 
 import { graphqlEndpoint } from '@/core/config/graphql';
-import { createGraphqlClient } from '@/core/graphql/client';
-
-const client = graphqlEndpoint ? createGraphqlClient(graphqlEndpoint) : undefined;
+import { SessionProvider } from '@/features/auth/session-provider';
 
 export default function RootLayout() {
-  if (!client) {
-    return <Slot />;
-  }
+  if (!graphqlEndpoint) return <Slot />;
 
   return (
-    <ApolloProvider client={client}>
+    <SessionProvider uri={graphqlEndpoint}>
       <Slot />
-    </ApolloProvider>
+    </SessionProvider>
   );
 }

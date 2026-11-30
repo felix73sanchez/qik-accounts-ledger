@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { accountDetailsQuery } from '@/features/accounts/accounts-query';
 import { useSession } from '@/features/auth/session-provider';
+import { MovementForm } from '@/features/ledger/movement-form';
 import { AppButton } from '@/shared/components/app-button';
 import { AppCard } from '@/shared/components/app-card';
 import { AppText } from '@/shared/components/app-text';
@@ -17,8 +18,8 @@ function AccountDetails({ id }: { id: string }) {
     fetchPolicy: 'network-only',
   });
 
-  if (loading) return <AppText accessibilityLiveRegion="polite">Loading account…</AppText>;
-  if (error || !data?.account) {
+  if (loading && !data?.account) return <AppText accessibilityLiveRegion="polite">Loading account…</AppText>;
+  if (!data?.account) {
     return (
       <View style={styles.content}>
         <AppText accessibilityLiveRegion="polite" color="danger">Could not load this account.</AppText>
@@ -30,14 +31,20 @@ function AccountDetails({ id }: { id: string }) {
   const { account } = data;
 
   return (
-    <AppCard style={styles.content}>
-      <AppText variant="title">Account {account.accountNumber}</AppText>
-      <AppText color="textSecondary">{account.type} · {account.status}</AppText>
-      <AppText color="textSecondary">Current balance</AppText>
-      <MoneyText amount={account.balance} currency={account.currency} variant="heading" />
-      <AppText>Currency: {account.currency}</AppText>
-      <AppText>Opened: {account.createdAt.slice(0, 10)}</AppText>
-    </AppCard>
+    <>
+      <AppCard style={styles.content}>
+        <AppText variant="title">Account {account.accountNumber}</AppText>
+        <AppText color="textSecondary">{account.type} · {account.status}</AppText>
+        <AppText color="textSecondary">Current balance</AppText>
+        <MoneyText amount={account.balance} currency={account.currency} variant="heading" />
+        <AppText>Currency: {account.currency}</AppText>
+        <AppText>Opened: {account.createdAt.slice(0, 10)}</AppText>
+        {error && <AppText color="danger">The displayed balance could not be refreshed.</AppText>}
+      </AppCard>
+      {account.status === 'ACTIVE' && (
+        <MovementForm accountId={account.id} currency={account.currency} refreshBalance={refetch} />
+      )}
+    </>
   );
 }
 

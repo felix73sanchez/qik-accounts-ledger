@@ -50,3 +50,7 @@ Choose **Open session** on the home screen and sign in using a seeded backend ac
 After signing in, return home and choose **View accounts**. The list displays account numbers, statuses, and balances for the current session. Choose **View details** on an account to see its full balance and opening date.
 
 Choose **Create account** from the accounts list, select an account type and currency, and submit. The server assigns the owner and opens the account with a zero balance.
+
+## Register a credit or debit
+
+Open an active account, choose **Credit** or **Debit**, and enter the amount in the account's currency and a description. For example, `35.25` sends `3525` minor units. If confirmation is lost, use **Retry same movement** before leaving the screen. If you already left or reloaded, check your ledger before submitting a new movement.

@@ -1,0 +1,7 @@
+{
+  "name": "qik-accounts-ledger",
+  "private": true,
+  "scripts": {
+    "demo": "node scripts/demo.mjs"
+  }
+}

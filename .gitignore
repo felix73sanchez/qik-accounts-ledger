@@ -22,6 +22,7 @@ logs/
 # IDE
 .idea/
 .vscode/
+.claude/
 
 # Operating systems
 .DS_Store
@@ -30,3 +31,10 @@ Thumbs.db
 # Expo
 .expo/
 .expo-shared/
+
+# Miscellaneous
+AGENTS.md
+ROADMAP.md
+odd/
+.atl/
+DEVELOPMENT_LOG.md

@@ -8,6 +8,7 @@ export default function RootLayout() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" options={{ title: 'Home' }} />
       <Stack.Screen name="sign-in" options={{ title: 'Session' }} />
+      <Stack.Screen name="accounts/index" options={{ title: 'Accounts' }} />
     </Stack>
   );
 

@@ -36,6 +36,9 @@ export default function HomeScreen() {
         ) : (
           <AppText color="textSecondary">Backend URL not configured</AppText>
         )}
+        <Link href="/accounts" asChild>
+          <AppButton title="View accounts" />
+        </Link>
         <Link href="/sign-in" asChild>
           <AppButton title="Open session" variant="outline" />
         </Link>

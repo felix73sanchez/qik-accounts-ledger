@@ -21,7 +21,7 @@ npm run lint
 ```
 
 Routes live in `src/app`; reusable UI and design tokens live in `src/shared`.
-An Expo Router stack connects the home screen (`/`) and the session screen (`/sign-in`).
+An Expo Router stack connects home (`/`), session (`/sign-in`), and accounts (`/accounts`).
 
 ## Connect to the GraphQL backend
 
@@ -44,3 +44,7 @@ node --test test/*.test.mjs
 ## Sign in and sign out
 
 Choose **Open session** on the home screen and sign in using a seeded backend account. Android and iOS restore the session from Expo SecureStore after restarting. Web keeps the token in memory only, so refreshing signs you out. Sign-out removes the local token; it does not revoke an already issued JWT on the backend. Use an HTTPS GraphQL URL outside local development.
+
+## View accounts
+
+After signing in, return home and choose **View accounts**. The list displays account numbers, statuses, and balances for the current session.

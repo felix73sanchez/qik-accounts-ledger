@@ -21,7 +21,7 @@ npm run lint
 npm test
 ```
 
-With Node.js 22.18+, `npm test` runs the frontend unit tests without services. To run the HTTP integration test, install the backend dependencies and start the local Docker services. Initialize the existing test schema using the [backend integration setup](../README.md#end-to-end-tests), then run:
+With Node.js 22.18+, `npm test` runs the frontend unit tests without services. To run the HTTP integration test, install the backend dependencies and start the local Docker services. Initialize the existing test schema using the [backend integration setup](../README.md#pruebas), then run:
 
 ```sh
 npm run test:integration

@@ -1,238 +1,117 @@
-# Qik Accounts & Ledger Service
+# Qik Accounts & Ledger
 
-Full-stack technical assessment for Qik Banco Digital.
+Prueba técnica full-stack para Qik Banco Digital. Permite iniciar sesión, abrir cuentas en DOP o USD, registrar créditos y débitos, y consultar saldos e historial.
 
-## Overview
+- [Backend](backend/): API GraphQL con NestJS, PostgreSQL y Redis.
+- [Frontend](frontend/): aplicación React Native con Expo para Android, iOS y web.
 
-A banking accounts and ledger management system focused on
-financial data integrity, clean architecture, modularity
-and automated testing.
+## Inicio rápido
 
-## Technology Stack
+Necesitas **Node.js 26**, **npm 11**, **Docker con Compose** y **OpenSSL** para generar un secreto local. Para evaluar la aplicación no hace falta instalar un emulador: se puede abrir en el navegador.
 
-- NestJS
-- TypeScript
-- GraphQL
-- PostgreSQL
-- TypeORM
-- Redis
-- React Native
-- Docker
-- Jest
+### 1. Configurar el entorno e iniciar PostgreSQL y Redis
 
-## Project Structure
-
-- backend: NestJS API
-- frontend: React Native application (not part of this backend delivery)
-
-## Local Development
-
-### Prerequisites
-
-- Node.js 26 (verified with 26.12.0)
-- npm 11
-- Docker
-- Docker Compose
-
-### Start infrastructure
+Desde la raíz del repositorio:
 
 ```bash
-cp .env.example .env
+cp .env.example .env    # Solo la primera vez; conserva un .env existente.
+openssl rand -hex 32
+```
+
+Edita `.env` antes de iniciar los servicios. Usa el resultado de OpenSSL como `JWT_SECRET`, cambia `DB_PASSWORD` y define una contraseña de al menos 12 caracteres para `DEMO_USER_PASSWORD`. Para probar en web, configura también `CORS_ALLOWED_ORIGINS=http://localhost:8081`.
+
+```bash
 docker compose up -d --wait
 ```
 
-### Start backend
+No subas `.env` al repositorio. Si ya inicializaste el volumen de PostgreSQL, cambiar `DB_PASSWORD` en el archivo no cambia la contraseña del usuario existente.
+
+### 2. Preparar e iniciar el backend
+
+En una terminal, desde la raíz:
 
 ```bash
 cd backend
 npm ci
+npm run migration:run
+npm run seed:user
 npm run start:dev
 ```
 
-### Stop infrastructure
+La API queda en `http://localhost:3000/graphql` si mantienes el puerto de ejemplo. El usuario de demostración usa el correo y la contraseña de `DEMO_USER_EMAIL` y `DEMO_USER_PASSWORD`. El comando de creación es solo para desarrollo y no cambia la contraseña si el usuario ya existe.
+
+### 3. Abrir la aplicación web
+
+En otra terminal, desde la raíz:
 
 ```bash
-docker compose down
-```
-### Database migrations
-
-Generate a migration:
-
-```bash
-cd backend
-npm run migration:generate -- src/shared/infrastructure/database/migrations/MigrationName
+cd frontend
+npm ci
+EXPO_PUBLIC_GRAPHQL_URL=http://localhost:3000/graphql npm run web -- --localhost --port 8081
 ```
 
-Apply pending migrations:
+Abre `http://localhost:8081`. Si cambias el puerto del frontend, actualiza `CORS_ALLOWED_ORIGINS` con el origen exacto y reinicia el backend. Si prefieres un emulador o un dispositivo, consulta la [guía del frontend](frontend/README.md).
 
-```bash
-npm run migration:run
-```
+## Recorrido para la evaluación
 
-Check migration status:
+1. En Inicio, comprueba que aparezca **Backend connected**. Abre **Open session** e inicia sesión con el usuario de demostración.
+2. Vuelve a Inicio, abre **View accounts** y crea una cuenta de ahorros en DOP. El saldo inicial debe ser cero.
+3. Desde el detalle, registra un crédito de **100.00** y un débito de **25.00**. El resumen debe mostrar saldo **75.00**, créditos **100.00** y débitos **25.00**.
+4. Abre **View transactions**. Deben aparecer ambos movimientos. Aplica el filtro **Debits** para ver solo el débito.
+5. Intenta debitar más de **75.00**. La operación debe rechazarse sin cambiar el saldo ni agregar un movimiento.
 
-```bash
-npm run migration:show
-```
+Para detener PostgreSQL y Redis sin borrar los datos, ejecuta `docker compose stop` desde la raíz.
 
-Revert the latest migration:
+## Variables de entorno
 
-```bash
-npm run migration:revert
-```
+| Variable | Para qué sirve |
+| --- | --- |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Conexión de PostgreSQL. Los valores locales de ejemplo corresponden a Docker Compose. |
+| `REDIS_HOST`, `REDIS_PORT`, `REDIS_CACHE_TTL_SECONDS` | Conexión y duración de caché; un tiempo de vida de `0` la desactiva. |
+| `PORT`, `NODE_ENV` | Puerto y modo del backend. Usa `development` para la demo. |
+| `CORS_ALLOWED_ORIGINS` | Orígenes web exactos separados por comas. Vacío significa que CORS está desactivado. |
+| `JWT_SECRET`, `JWT_EXPIRES_IN_SECONDS` | Secreto y duración del token de acceso. No compartas el secreto. |
+| `DEMO_USER_EMAIL`, `DEMO_USER_PASSWORD` | Credenciales del usuario de demostración local. |
+| `EXPO_PUBLIC_GRAPHQL_URL` | URL pública de GraphQL para Expo. No pongas secretos en variables `EXPO_PUBLIC_`. |
 
-Automatic schema synchronization is disabled.
-All database schema changes must be managed through migrations.
+## Pruebas
 
-### Integration tests
+Desde `backend/` y `frontend/`, respectivamente, ejecuta `npm test` para las pruebas unitarias. Las pruebas de integración necesitan PostgreSQL local y usan exclusivamente `qik_ledger_test`.
 
-Integration tests require a dedicated PostgreSQL database.
-
-Create the test database:
+Con los servicios activos, crea la base de pruebas **si todavía no existe** (desde la raíz; reemplaza `qik` si cambiaste `DB_USER`):
 
 ```bash
 docker compose exec postgres createdb -U qik qik_ledger_test
 ```
 
-Run integration tests:
+Ejecuta en este orden para que las pruebas del backend apliquen las migraciones de la base de pruebas antes de la integración del frontend:
 
 ```bash
-cd backend
-npm run test:integration
+npm --prefix backend run test:integration
+npm --prefix backend run test:e2e
+npm --prefix frontend run test:integration
 ```
 
-Integration tests verify:
+La integración del frontend usa Apollo contra Nest por HTTP. Verifica el aislamiento entre usuarios, el alta de cuentas, la idempotencia, el rechazo por falta de fondos, el historial y el resumen. No prueba la interfaz en un dispositivo físico.
 
-- Transaction atomicity.
-- Successful commits.
-- Application-level rollback.
-- Database-level rollback.
-- Concurrent debit operations.
-- Financial consistency.
+## Referencia de la API
 
-The test suite uses a dedicated database and applies
-the application's database migrations before execution.
+- **GraphQL:** `POST /graphql`. En desarrollo puedes abrir `/graphql` para usar GraphiQL.
+- **Estado:** `GET /health` devuelve `{"status":"ok"}`. En GraphQL, `query { health }` devuelve `OK`. Ninguno valida que la base de datos o Redis estén listos.
+- **REST:** Swagger está disponible en `/docs` y el JSON en `/docs-json`, solo en desarrollo. Documenta REST, no GraphQL.
+- **Esquema GraphQL:** [backend/schema.gql](backend/schema.gql). Nest lo genera; no es necesario editarlo.
 
-### Demo user
-
-Configure the following environment variables:
-
-- `DEMO_USER_EMAIL`
-- `DEMO_USER_PASSWORD`
-- `JWT_SECRET`
-- `JWT_EXPIRES_IN_SECONDS`
-
-Generate a JWT secret:
-
-```bash
-openssl rand -hex 32
-```
-
-Apply database migrations and create the demo user:
-
-```bash
-cd backend
-npm run migration:run
-npm run seed:user
-```
-
-The seed is intended exclusively for development.
-
-Authentication uses Argon2id for password hashing
-and short-lived JWT access tokens.
-
-## GraphQL API
-
-The backend exposes a GraphQL API using NestJS,
-Apollo Server, and the code-first approach.
-
-### Endpoint
-
-http://localhost:3000/graphql
-
-Set `NODE_ENV=development` to enable GraphiQL and schema introspection.
-Open `/graphql` in a browser to use GraphiQL. Both are disabled outside development.
-
-Run backend commands from `backend/`: Nest generates `backend/schema.gql`
-from the code-first resolvers at startup outside test mode. Test suites use
-in-memory schemas. Do not edit the generated file by hand.
-
-### Health Check
-
-Execute the following GraphQL query:
-
-    query {
-      health
-    }
-
-Expected response:
-
-    {
-      "data": {
-        "health": "OK"
-      }
-    }
-
-### Monetary Amounts
-
-Financial fields use decimal integer strings in minor currency units to
-preserve the full precision of the internal `bigint` values. Never send
-financial amounts as JSON numbers.
-
-For example, "140000" DOP represents RD$1,400.00.
-
-### End-to-End Tests
-
-The GraphQL E2E suites use Supertest. The full application suite requires
-local PostgreSQL and runs migrations only in `qik_ledger_test`. Other suites
-exercise the transport without a database. Fixtures are independently created
-and removed for each full-application test.
-The `health` query confirms that GraphQL responds; it does not check database
-or cache readiness.
-
-    cd backend
-    npm run test:e2e
-
-### Protecting GraphQL Resolvers
-
-Import `AuthModule` into the module that declares the resolver. Apply
-`@UseGuards(GraphqlAuthGuard)` to require an `Authorization: Bearer <token>` header,
-then use `@CurrentUser()` to read the verified user identity. The existing
-`health` query remains public.
-
-### Login
-
-Send this mutation to `POST /graphql` with an email and password belonging to a
-seeded user:
+### Inicio de sesión y cuentas
 
 ```graphql
 mutation Login($input: LoginInput!) {
-  login(input: $input) {
-    accessToken
-    tokenType
-  }
+  login(input: $input) { accessToken tokenType }
 }
 ```
 
-Variables: `{"input":{"email":"demo@example.com","password":"<demo password>"}}`.
-Send the returned token as `Authorization: Bearer <accessToken>` on protected
-operations. Do not store credentials or tokens in committed examples.
-
-### Accounts
-
-Use a Bearer token for all account operations. Clients provide only the account
-type and currency; ownership comes from the verified token and the initial
-balance is `"0"`.
+Variables: `{"input":{"email":"demo@example.com","password":"<contraseña de demo>"}}`. En operaciones protegidas envía el resultado en `Authorization: Bearer <accessToken>`.
 
 ```graphql
-mutation CreateAccount {
-  createAccount(input: { type: SAVINGS, currency: DOP }) {
-    id
-    status
-    balance
-  }
-}
-
 query ListAccounts {
   accounts { id accountNumber currency balance }
 }
@@ -240,14 +119,13 @@ query ListAccounts {
 query AccountDetails($id: ID!) {
   account(id: $id) { id accountNumber status currency balance }
 }
+
+mutation CreateAccount {
+  createAccount(input: { type: SAVINGS, currency: DOP }) { id status balance }
+}
 ```
 
-### Ledger
-
-All ledger operations use the same Bearer token. Submit credits and debits
-through `registerTransaction` with `type: CREDIT` or `DEBIT`. Use one fresh UUID
-as `idempotencyKey` per logical operation; retry with that same key and identical
-data. Reusing a key for different data is an error.
+### Movimientos y resumen
 
 ```graphql
 mutation RegisterMovement($input: RegisterTransactionInput!) {
@@ -264,53 +142,13 @@ query Statement($input: ListTransactionsInput!, $accountId: ID!) {
 }
 ```
 
-Mutation input example: `{"accountId":"<account UUID>","type":"CREDIT","currency":"DOP","amount":"140000","description":"Deposit","idempotencyKey":"<new UUID>"}`.
-For transaction queries, `input` accepts `accountId`, optional `type`,
-ISO 8601 `from`/`to`, and `page`/`limit` (defaults 1/20, maximum limit 100).
+Los importes viajan como cadenas de enteros en unidades menores: `"140000"` representa **RD$1,400.00**. Los movimientos usan `CREDIT` o `DEBIT` y una clave de idempotencia UUID por operación. Si reintentas una operación sin confirmar, usa la misma clave y exactamente los mismos datos. Reutilizarla con datos distintos genera un conflicto.
 
-### GraphQL Errors
+El historial acepta `accountId`, filtro opcional `type`, fechas ISO 8601 `from` y `to`, y paginación `page` y `limit` (1 y 20 por defecto; límite máximo de 100). GraphQL puede responder HTTP 200 con errores: revisa `errors[].extensions.code`, por ejemplo `UNAUTHENTICATED`, `ACCOUNT_NOT_FOUND`, `INSUFFICIENT_FUNDS` o `IDEMPOTENCY_CONFLICT`.
 
-Inspect `errors[].extensions.code` even if HTTP status is 200. An absent or
-invalid token is `UNAUTHENTICATED`, invalid input is `BAD_USER_INPUT` and an
-absent or foreign account is `ACCOUNT_NOT_FOUND`. Ledger errors include
-`INSUFFICIENT_FUNDS`, `INVALID_TRANSACTION_AMOUNT`, `CURRENCY_MISMATCH`,
-`INVALID_ACCOUNT_STATUS`, `IDEMPOTENCY_CONFLICT`, `INVALID_PAGINATION` and
-`INVALID_TRANSACTION_FILTER`. `FORBIDDEN` indicates explicit policy denial.
-Unexpected errors return a generic `INTERNAL_SERVER_ERROR`, without stack
-traces, database errors or internal exception metadata.
+## Decisiones importantes
 
-### Redis Cache
-
-Redis caches only the first unfiltered transaction page at the default page
-size. It never caches authorization, current balances, summaries or write
-decisions. PostgreSQL checks ownership first and provides the confirmed
-append count. The Redis key includes the database namespace, owner, account
-and count; a committed append makes older keys unreachable, and a concurrent
-append during a fill prevents a write under the older version. Keys expire
-automatically. Redis errors, malformed cache data and command deadlines fall
-back to PostgreSQL.
-
-Set `REDIS_CACHE_TTL_SECONDS=0` to disable caching (also disabled by default
-in tests). Keep the Redis service on a private trusted network. This optimization
-adds one indexed PostgreSQL count on a cache hit; it is not intended to
-replace PostgreSQL or accelerate arbitrary filters.
-
-### REST and Swagger
-
-`GET /health` returns `{"status":"ok"}` for HTTP liveness. It does not assert
-database or Redis readiness. In development, Swagger UI is available at
-`/docs`, with OpenAPI JSON at `/docs-json`. Swagger documents the REST routes
-only; use the generated SDL and GraphiQL for GraphQL. Neither interactive
-interface is enabled in production.
-
-## Security and Architecture
-
-See the [backend review](docs/backend-review.md) for architecture, financial
-invariants, deployment controls and known limits. Set
-`CORS_ALLOWED_ORIGINS` to a comma-separated list of exact browser origins,
-or leave it empty. Keep database and Redis endpoints private.
-
-The GraphQL API rejects bodies above 64 KiB, bounds document size, nesting
-and operation cost, and permits at most 10 login attempts per observed peer
-IP per minute per process. These controls do not replace edge TLS or
-coordinated rate limiting for a multi-instance deployment.
+- **Integridad financiera.** PostgreSQL es la fuente de verdad. El backend actualiza saldo y movimiento en la misma transacción, verifica al titular y usa `bigint` para evitar redondeos.
+- **Caché.** Redis guarda solo la primera página sin filtros del historial. La autorización y los saldos se consultan en PostgreSQL. Si Redis falla, la consulta sigue usando PostgreSQL.
+- **Seguridad.** Argon2id protege contraseñas y los JWT tienen una duración limitada. GraphQL limita el tamaño del cuerpo a 64 KiB, la complejidad de las consultas y los intentos de inicio de sesión. Para un despliegue real, usa HTTPS y mantén PostgreSQL y Redis en una red privada.
+- **Migraciones.** TypeORM no sincroniza el esquema automáticamente. Desde `backend/`, usa `npm run migration:show` para consultar su estado y `npm run migration:run` para aplicar pendientes.

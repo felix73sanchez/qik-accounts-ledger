@@ -58,3 +58,7 @@ Open an active account, choose **Credit** or **Debit**, and enter the amount in 
 ## View transaction history
 
 From an account's details, select **View transactions**. Filter by credit or debit and optionally enter UTC dates as `YYYY-MM-DD`. Both dates include the entire day, and applying filters returns to the first page.
+
+## View the financial summary
+
+Account details show the current balance and the account's all-time credit and debit totals. The totals come from the server rather than the current history page or its filters. After a movement is confirmed, the app requests fresh totals.

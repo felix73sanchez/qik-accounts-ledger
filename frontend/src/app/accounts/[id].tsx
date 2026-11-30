@@ -1,9 +1,10 @@
-import { useQuery } from '@apollo/client/react';
+import { skipToken, useQuery } from '@apollo/client/react';
 import { Link, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { accountDetailsQuery } from '@/features/accounts/accounts-query';
 import { useSession } from '@/features/auth/session-provider';
+import { balanceSummaryQuery } from '@/features/ledger/balance-summary';
 import { MovementForm } from '@/features/ledger/movement-form';
 import { AppButton } from '@/shared/components/app-button';
 import { AppCard } from '@/shared/components/app-card';
@@ -18,6 +19,11 @@ function AccountDetails({ id }: { id: string }) {
     fetchPolicy: 'network-only',
   });
 
+  const summary = useQuery(balanceSummaryQuery, data?.account ? {
+    variables: { accountId: id },
+    fetchPolicy: 'network-only',
+  } : skipToken);
+
   if (loading && !data?.account) return <AppText accessibilityLiveRegion="polite">Loading account…</AppText>;
   if (!data?.account) {
     return (
@@ -29,23 +35,55 @@ function AccountDetails({ id }: { id: string }) {
   }
 
   const { account } = data;
+  const totals = summary.data?.balanceSummary;
+  const amounts = totals ? [
+    ['Current balance', totals.balance],
+    ['Total credits', totals.totalCredits],
+    ['Total debits', totals.totalDebits],
+  ] as const : [];
+
+  async function refreshBalance() {
+    await Promise.all([refetch(), summary.refetch()]);
+  }
 
   return (
     <>
       <AppCard style={styles.content}>
         <AppText variant="title">Account {account.accountNumber}</AppText>
         <AppText color="textSecondary">{account.type} · {account.status}</AppText>
-        <AppText color="textSecondary">Current balance</AppText>
-        <MoneyText amount={account.balance} currency={account.currency} variant="heading" />
         <AppText>Currency: {account.currency}</AppText>
         <AppText>Opened: {account.createdAt.slice(0, 10)}</AppText>
         <Link href={{ pathname: '/accounts/transactions', params: { accountId: account.id } }} asChild>
           <AppButton title="View transactions" variant="outline" />
         </Link>
-        {error && <AppText color="danger">The displayed balance could not be refreshed.</AppText>}
+        {error && <AppText color="danger">Account details could not be refreshed.</AppText>}
+      </AppCard>
+      <AppCard style={styles.content}>
+        <AppText accessibilityRole="header" variant="title">Financial summary</AppText>
+        {summary.loading && !totals && (
+          <AppText accessibilityLiveRegion="polite">Loading financial summary…</AppText>
+        )}
+        {summary.error && (
+          <>
+            <AppText accessibilityLiveRegion="polite" color="danger">Could not refresh the financial summary.</AppText>
+            <AppButton title="Retry summary" variant="outline"
+              onPress={() => { void summary.refetch().catch(() => undefined); }} />
+          </>
+        )}
+        {totals ? amounts.map(([label, amount]) => (
+          <View key={label}>
+            <AppText color="textSecondary">{label}</AppText>
+            <MoneyText amount={amount} currency={totals.currency} variant="heading" />
+          </View>
+        )) : (
+          <View>
+            <AppText color="textSecondary">Account balance from details</AppText>
+            <MoneyText amount={account.balance} currency={account.currency} variant="heading" />
+          </View>
+        )}
       </AppCard>
       {account.status === 'ACTIVE' && (
-        <MovementForm accountId={account.id} currency={account.currency} refreshBalance={refetch} />
+        <MovementForm accountId={account.id} currency={account.currency} refreshBalance={refreshBalance} />
       )}
     </>
   );

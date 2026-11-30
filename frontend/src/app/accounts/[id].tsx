@@ -39,6 +39,9 @@ function AccountDetails({ id }: { id: string }) {
         <MoneyText amount={account.balance} currency={account.currency} variant="heading" />
         <AppText>Currency: {account.currency}</AppText>
         <AppText>Opened: {account.createdAt.slice(0, 10)}</AppText>
+        <Link href={{ pathname: '/accounts/transactions', params: { accountId: account.id } }} asChild>
+          <AppButton title="View transactions" variant="outline" />
+        </Link>
         {error && <AppText color="danger">The displayed balance could not be refreshed.</AppText>}
       </AppCard>
       {account.status === 'ACTIVE' && (

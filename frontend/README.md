@@ -54,3 +54,7 @@ Choose **Create account** from the accounts list, select an account type and cur
 ## Register a credit or debit
 
 Open an active account, choose **Credit** or **Debit**, and enter the amount in the account's currency and a description. For example, `35.25` sends `3525` minor units. If confirmation is lost, use **Retry same movement** before leaving the screen. If you already left or reloaded, check your ledger before submitting a new movement.
+
+## View transaction history
+
+From an account's details, select **View transactions**. Filter by credit or debit and optionally enter UTC dates as `YYYY-MM-DD`. Both dates include the entire day, and applying filters returns to the first page.

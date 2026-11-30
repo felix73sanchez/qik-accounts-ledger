@@ -26,3 +26,20 @@ export const accountsQuery: TypedDocumentNode<
     }
   }
 `;
+
+export const accountDetailsQuery: TypedDocumentNode<
+  { account: AccountSummary & { createdAt: string } },
+  { id: string }
+> = gql`
+  query AccountDetails($id: ID!) {
+    account(id: $id) {
+      id
+      accountNumber
+      currency
+      balance
+      type
+      status
+      createdAt
+    }
+  }
+`;

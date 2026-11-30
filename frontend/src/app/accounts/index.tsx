@@ -28,10 +28,13 @@ function AccountList() {
   if (!data?.accounts.length) return <AppText>No accounts yet.</AppText>;
 
   return data.accounts.map((account) => (
-    <AppCard key={account.id}>
+    <AppCard key={account.id} style={styles.content}>
       <AppText variant="title">Account {account.accountNumber}</AppText>
       <AppText color="textSecondary">{account.type} · {account.status}</AppText>
       <MoneyText amount={account.balance} currency={account.currency} variant="heading" />
+      <Link href={{ pathname: '/accounts/[id]', params: { id: account.id } }} asChild>
+        <AppButton title="View details" variant="outline" />
+      </Link>
     </AppCard>
   ));
 }

@@ -47,4 +47,4 @@ Choose **Open session** on the home screen and sign in using a seeded backend ac
 
 ## View accounts
 
-After signing in, return home and choose **View accounts**. The list displays account numbers, statuses, and balances for the current session.
+After signing in, return home and choose **View accounts**. The list displays account numbers, statuses, and balances for the current session. Choose **View details** on an account to see its full balance and opening date.

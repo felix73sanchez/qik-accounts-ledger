@@ -48,3 +48,5 @@ Choose **Open session** on the home screen and sign in using a seeded backend ac
 ## View accounts
 
 After signing in, return home and choose **View accounts**. The list displays account numbers, statuses, and balances for the current session. Choose **View details** on an account to see its full balance and opening date.
+
+Choose **Create account** from the accounts list, select an account type and currency, and submit. The server assigns the owner and opens the account with a zero balance.

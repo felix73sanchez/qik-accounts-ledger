@@ -52,7 +52,12 @@ export default function AccountsScreen() {
         {session && !session.ready ? (
           <AppText>Restoring session…</AppText>
         ) : session?.signedIn ? (
-          <AccountList />
+          <>
+            <Link href="/accounts/create" asChild>
+              <AppButton title="Create account" />
+            </Link>
+            <AccountList />
+          </>
         ) : (
           <>
             <AppText>Sign in to view your accounts.</AppText>

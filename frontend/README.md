@@ -18,7 +18,16 @@ Open the app in a supported Expo client or emulator, or run `npm run web` for th
 ```sh
 npx tsc --noEmit
 npm run lint
+npm test
 ```
+
+With Node.js 22.18+, `npm test` runs the frontend unit tests without services. To run the HTTP integration test, install the backend dependencies and start the local Docker services. Initialize the existing test schema using the [backend integration setup](../README.md#end-to-end-tests), then run:
+
+```sh
+npm run test:integration
+```
+
+The integration test builds and starts Nest on an ephemeral loopback port, requires the migrated `qik_ledger_test` database, and cleans up only its temporary data. It does not test native device UI.
 
 Routes live in `src/app`; reusable UI and design tokens live in `src/shared`.
 An Expo Router stack connects home (`/`), session (`/sign-in`), and accounts (`/accounts`).
@@ -34,12 +43,6 @@ EXPO_PUBLIC_GRAPHQL_URL=http://localhost:3000/graphql npm run web
 For the Android emulator, use `http://10.0.2.2:3000/graphql` and `npm run android`. On a device, replace the host with a backend address reachable from that device. The URL is public app configuration; never put credentials in an `EXPO_PUBLIC_` variable.
 
 For web, add the exact Expo origin shown in the terminal (for example, `http://localhost:8081`) to the backend's `CORS_ALLOWED_ORIGINS` and restart the backend. The home screen reports **Backend connected** when the anonymous GraphQL `health` query returns `OK`.
-
-Run the frontend tests with Node.js 22.18+:
-
-```sh
-node --test test/*.test.mjs
-```
 
 ## Sign in and sign out
 

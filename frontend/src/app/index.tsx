@@ -1,8 +1,9 @@
 import { useQuery } from '@apollo/client/react';
+import { Link } from 'expo-router';
 
 import { graphqlEndpoint } from '@/core/config/graphql';
 import { healthQuery } from '@/core/graphql/client';
-import { SignInPanel } from '@/features/auth/sign-in-panel';
+import { AppButton } from '@/shared/components/app-button';
 import { AppCard } from '@/shared/components/app-card';
 import { AppText } from '@/shared/components/app-text';
 import { Screen } from '@/shared/components/screen';
@@ -35,7 +36,9 @@ export default function HomeScreen() {
         ) : (
           <AppText color="textSecondary">Backend URL not configured</AppText>
         )}
-        <SignInPanel />
+        <Link href="/sign-in" asChild>
+          <AppButton title="Open session" variant="outline" />
+        </Link>
       </AppCard>
     </Screen>
   );
